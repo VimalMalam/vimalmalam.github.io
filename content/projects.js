@@ -7,6 +7,8 @@ export const projects = [
     slug: "gk-quiz",
     published: true,
     permissionGranted: false, // PLACEHOLDER: Confirm screenshot permission from Excelsior Technologies
+    organization: "Excelsior Technologies",
+    timeline: "Oct 2025 to present",
     title: "GK Quiz & Contest Platform",
     subtitle: "Full-stack quiz, contest, XP, and notification platform",
     summary:
@@ -131,4 +133,12 @@ export function getPublishedProjects() {
 
 export function getProjectBySlug(slug) {
   return projects.find((project) => project.slug === slug && project.published);
+}
+
+export function getNextPublishedProject(slug) {
+  const published = getPublishedProjects();
+  if (published.length <= 1) return null;
+  const idx = published.findIndex((p) => p.slug === slug);
+  if (idx === -1) return published[0];
+  return published[(idx + 1) % published.length];
 }

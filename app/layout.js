@@ -10,6 +10,8 @@ import { siteConfig } from "@/content/site";
 import { PreferencesProvider } from "@/components/providers/PreferencesProvider";
 import { SmoothScrollProvider } from "@/components/providers/SmoothScrollProvider";
 import { Navbar } from "@/components/layout/Navbar";
+import { ScrollProgressBar } from "@/components/layout/ScrollProgressBar";
+import { PageTransition } from "@/components/layout/PageTransition";
 import { Footer } from "@/components/layout/Footer";
 
 const bricolage = Bricolage_Grotesque({
@@ -71,8 +73,9 @@ export default function RootLayout({ children }) {
         <PreferencesProvider>
           <SmoothScrollProvider>
             <Navbar />
+            <ScrollProgressBar />
             <main id="main-content" className="flex-1">
-              {children}
+              <PageTransition>{children}</PageTransition>
             </main>
             <Footer />
           </SmoothScrollProvider>

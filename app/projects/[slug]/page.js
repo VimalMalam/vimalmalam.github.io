@@ -1,8 +1,12 @@
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ExternalLink } from "lucide-react";
-import { getProjectBySlug, getPublishedProjects } from "@/content/projects";
+import { ArrowLeft, ArrowRight, ExternalLink } from "lucide-react";
+import {
+  getNextPublishedProject,
+  getProjectBySlug,
+  getPublishedProjects,
+} from "@/content/projects";
 import { siteConfig } from "@/content/site";
 import { GitHubIcon } from "@/components/ui/SocialIcons";
 
@@ -34,15 +38,26 @@ export default async function ProjectCaseStudyPage({ params }) {
     notFound();
   }
 
+  const publishedProjects = getPublishedProjects();
+  const currentIndex = publishedProjects.findIndex((p) => p.slug === slug);
+  const nextProject = getNextPublishedProject(slug);
+
   return (
     <article className="mx-auto max-w-4xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
-      <Link
-        href="/#projects"
-        className="inline-flex items-center gap-2 text-sm font-medium text-[var(--teal)] hover:underline"
-      >
-        <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-        <span>Back to projects</span>
-      </Link>
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <Link
+          href="/#projects"
+          className="inline-flex items-center gap-2 text-sm font-medium text-[var(--teal)] hover:underline"
+        >
+          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+          <span>Back to projects</span>
+        </Link>
+
+        <span className="font-mono text-xs text-[var(--text-muted)]">
+          {String(currentIndex + 1).padStart(2, "0")} /{" "}
+          {String(publishedProjects.length).padStart(2, "0")}
+        </span>
+      </div>
 
       <header className="mt-6 border-b border-[var(--border)] pb-8">
         <p className="font-mono text-xs uppercase tracking-widest text-[var(--amber)]">
@@ -66,6 +81,74 @@ export default async function ProjectCaseStudyPage({ params }) {
         </div>
       </header>
 
+      {/* Role & Stack Table */}
+      <section aria-label="Role and stack summary" className="mt-8">
+        <h2 className="font-display text-xl font-bold text-[var(--text)]">
+          Role &amp; Stack
+        </h2>
+        <div className="surface-card mt-3 overflow-hidden rounded-2xl">
+          <table className="w-full border-collapse text-left text-sm">
+            <tbody className="divide-y divide-[var(--border)]">
+              <tr>
+                <th
+                  scope="row"
+                  className="w-36 px-5 py-3.5 font-mono text-xs uppercase tracking-wider text-[var(--teal)] sm:w-48"
+                >
+                  Organization
+                </th>
+                <td className="px-5 py-3.5 text-[var(--text)]">
+                  {project.organization || "Independent"}
+                </td>
+              </tr>
+              <tr>
+                <th
+                  scope="row"
+                  className="px-5 py-3.5 font-mono text-xs uppercase tracking-wider text-[var(--teal)]"
+                >
+                  Timeline
+                </th>
+                <td className="px-5 py-3.5 text-[var(--text-muted)]">
+                  {project.timeline || "Production"}
+                </td>
+              </tr>
+              <tr>
+                <th
+                  scope="row"
+                  className="px-5 py-3.5 font-mono text-xs uppercase tracking-wider text-[var(--teal)]"
+                >
+                  My Role
+                </th>
+                <td className="px-5 py-3.5 text-[var(--text-muted)]">
+                  {project.role}
+                </td>
+              </tr>
+              <tr>
+                <th
+                  scope="row"
+                  className="px-5 py-3.5 font-mono text-xs uppercase tracking-wider text-[var(--teal)]"
+                >
+                  Stack Layers
+                </th>
+                <td className="px-5 py-3.5 capitalize text-[var(--text)]">
+                  {project.layers.join(" · ")}
+                </td>
+              </tr>
+              <tr>
+                <th
+                  scope="row"
+                  className="px-5 py-3.5 font-mono text-xs uppercase tracking-wider text-[var(--teal)]"
+                >
+                  Technologies
+                </th>
+                <td className="px-5 py-3.5 text-[var(--text-muted)]">
+                  {project.stack.join(", ")}
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
       <div className="mt-10 space-y-10">
         <section>
           <h2 className="font-display text-2xl font-bold text-[var(--text)]">
@@ -73,15 +156,6 @@ export default async function ProjectCaseStudyPage({ params }) {
           </h2>
           <p className="mt-3 text-base leading-relaxed text-[var(--text-muted)]">
             {project.problem}
-          </p>
-        </section>
-
-        <section>
-          <h2 className="font-display text-2xl font-bold text-[var(--text)]">
-            My Role
-          </h2>
-          <p className="mt-3 text-base leading-relaxed text-[var(--text-muted)]">
-            {project.role}
           </p>
         </section>
 
@@ -186,6 +260,61 @@ export default async function ProjectCaseStudyPage({ params }) {
               Text case study only — screenshots and external project links are
               pending permission and addition.
             </p>
+          )}
+        </section>
+
+        {/* Next Project Navigation */}
+        <section
+          aria-label="Next project"
+          className="border-t border-[var(--border)] pt-8"
+        >
+          <p className="font-mono text-xs uppercase tracking-[0.2em] text-[var(--amber)]">
+            Next Project
+          </p>
+          {nextProject ? (
+            <Link
+              href={`/projects/${nextProject.slug}`}
+              className="surface-card group mt-3 flex items-center justify-between gap-4 rounded-2xl p-6 transition-colors hover:border-[var(--border-strong)]"
+            >
+              <div>
+                <h2 className="font-display text-2xl font-bold text-[var(--text)] group-hover:text-[var(--teal)]">
+                  {nextProject.title}
+                </h2>
+                <p className="mt-1 text-sm text-[var(--text-muted)]">
+                  {nextProject.subtitle}
+                </p>
+              </div>
+              <ArrowRight
+                className="h-5 w-5 shrink-0 text-[var(--teal)]"
+                aria-hidden="true"
+              />
+            </Link>
+          ) : (
+            <div className="surface-card mt-3 flex flex-wrap items-center justify-between gap-4 rounded-2xl p-6">
+              <div>
+                <h2 className="font-display text-xl font-bold text-[var(--text)]">
+                  Additional case studies coming soon
+                </h2>
+                <p className="mt-1 text-sm text-[var(--text-muted)]">
+                  Explore my full-stack skills, experience, or HTML resume next.
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-3">
+                <Link
+                  href="/#projects"
+                  className="rounded-xl border border-[var(--border)] bg-[var(--bg)] px-4 py-2 text-sm font-medium text-[var(--text)] hover:border-[var(--border-strong)]"
+                >
+                  All projects
+                </Link>
+                <Link
+                  href="/resume"
+                  className="inline-flex items-center gap-2 rounded-xl bg-[var(--teal)] px-4 py-2 text-sm font-semibold text-[var(--teal-text)] hover:opacity-90"
+                >
+                  <span>View resume</span>
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </Link>
+              </div>
+            </div>
           )}
         </section>
       </div>

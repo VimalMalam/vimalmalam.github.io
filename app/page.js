@@ -8,6 +8,7 @@ import { HowIWorkSection } from "@/components/sections/HowIWorkSection";
 import { ProjectsSection } from "@/components/sections/ProjectsSection";
 import { SkillsSection } from "@/components/sections/SkillsSection";
 import { ExperienceSection } from "@/components/sections/ExperienceSection";
+import { TerminalSection } from "@/components/sections/TerminalSection";
 import { ContactSection } from "@/components/sections/ContactSection";
 
 export const metadata = {
@@ -26,6 +27,7 @@ export default function HomePage() {
       <ProjectsSection />
       <SkillsSection />
       <ExperienceSection />
+      <TerminalSection />
       <ContactSection />
     </SharedStackProvider>
   );

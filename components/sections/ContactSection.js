@@ -1,25 +1,35 @@
 import { Mail, MapPin } from "lucide-react";
 import { siteConfig } from "@/content/site";
 import { CopyEmailButton } from "@/components/ui/CopyEmailButton";
+import { MagneticButton } from "@/components/ui/MagneticButton";
+import { IstClock } from "@/components/ui/IstClock";
 import { GitHubIcon, LinkedInIcon } from "@/components/ui/SocialIcons";
 
 export function ContactSection() {
   return (
     <section
       id="contact"
-      className="border-t border-[var(--border)] py-16 sm:py-20"
+      className="border-b border-[var(--border)] py-16 sm:py-24"
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-        <div className="mb-10 max-w-2xl">
-          <p className="font-mono text-xs uppercase tracking-widest text-[var(--teal)]">
-            06 // Contact
-          </p>
-          <h2 className="mt-2 font-display text-3xl font-bold text-[var(--text)] sm:text-4xl">
-            Let&apos;s build something dependable
-          </h2>
-          <p className="mt-2 text-base text-[var(--text-muted)]">
-            Open to Full Stack Developer roles and engineering collaborations.
-          </p>
+        <div className="mb-12 flex flex-wrap items-end justify-between gap-6">
+          <div>
+            <p className="font-mono text-xs uppercase tracking-[0.2em] text-[var(--teal)]">
+              09 // Contact
+            </p>
+            <h2 className="mt-3 font-display text-4xl font-extrabold leading-[1.02] tracking-tight text-[var(--text)] sm:text-6xl lg:text-7xl">
+              Let&apos;s build together
+            </h2>
+          </div>
+
+          <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 py-2.5">
+            <p className="font-mono text-[10px] uppercase tracking-widest text-[var(--teal)]">
+              Local time
+            </p>
+            <div className="mt-1">
+              <IstClock />
+            </div>
+          </div>
         </div>
 
         <div className="grid gap-8 lg:grid-cols-12">
@@ -36,8 +46,10 @@ export function ContactSection() {
                   <Mail className="h-5 w-5 shrink-0" aria-hidden="true" />
                   <span className="break-all">{siteConfig.email}</span>
                 </a>
-                <div className="mt-3">
-                  <CopyEmailButton email={siteConfig.email} />
+                <div className="mt-4">
+                  <MagneticButton>
+                    <CopyEmailButton email={siteConfig.email} />
+                  </MagneticButton>
                 </div>
               </div>
 
@@ -60,24 +72,29 @@ export function ContactSection() {
                 Profiles
               </p>
               <div className="mt-3 flex flex-wrap gap-3">
-                <a
-                  href={siteConfig.social.github}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3.5 py-2 text-sm font-medium text-[var(--text)] transition-colors hover:border-[var(--border-strong)]"
-                >
-                  <GitHubIcon className="h-4 w-4" />
-                  <span>GitHub</span>
-                </a>
-                <a
-                  href={siteConfig.social.linkedin}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3.5 py-2 text-sm font-medium text-[var(--text)] transition-colors hover:border-[var(--border-strong)]"
-                >
-                  <LinkedInIcon className="h-4 w-4" />
-                  <span>LinkedIn</span>
-                </a>
+                <MagneticButton>
+                  <a
+                    href={siteConfig.social.github}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3.5 py-2 text-sm font-medium text-[var(--text)] transition-colors hover:border-[var(--border-strong)]"
+                  >
+                    <GitHubIcon className="h-4 w-4" />
+                    <span>GitHub</span>
+                  </a>
+                </MagneticButton>
+
+                <MagneticButton>
+                  <a
+                    href={siteConfig.social.linkedin}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3.5 py-2 text-sm font-medium text-[var(--text)] transition-colors hover:border-[var(--border-strong)]"
+                  >
+                    <LinkedInIcon className="h-4 w-4" />
+                    <span>LinkedIn</span>
+                  </a>
+                </MagneticButton>
               </div>
             </div>
           </div>
@@ -87,8 +104,8 @@ export function ContactSection() {
               Send a message
             </h3>
             <p className="mt-1 text-sm text-[var(--text-muted)]">
-              Static form layout in Phase 1 — interactive Resend delivery is
-              scheduled for Phase 4. Direct email above works right now.
+              Direct email and copy-to-clipboard work immediately; automated
+              Resend submission will be wired in the contact API step.
             </p>
 
             <form
@@ -161,12 +178,14 @@ export function ContactSection() {
               </div>
 
               <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-                <button
-                  type="submit"
-                  className="inline-flex items-center gap-2 rounded-xl bg-[var(--teal)] px-5 py-2.5 text-sm font-semibold text-[var(--teal-text)] transition-opacity hover:opacity-90"
-                >
-                  Send via email app
-                </button>
+                <MagneticButton>
+                  <button
+                    type="submit"
+                    className="inline-flex items-center gap-2 rounded-xl bg-[var(--teal)] px-5 py-2.5 text-sm font-semibold text-[var(--teal-text)] transition-opacity hover:opacity-90"
+                  >
+                    Send via email app
+                  </button>
+                </MagneticButton>
                 <span className="font-mono text-xs text-[var(--text-muted)]">
                   To: {siteConfig.email}
                 </span>
