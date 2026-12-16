@@ -78,15 +78,67 @@ function drawLayerIcon(ctx, layerId, cx, cy, size, accentColor) {
 }
 
 /**
- * Generates a high-DPI CanvasTexture faceplate for one glass slab in The Stack.
+ * Generates a lightweight equirectangular studio reflection CanvasTexture
+ * so chrome edges and glass slabs reflect local studio lights without
+ * multi-pass PMREM cubemap rendering.
  */
-export function createLayerFaceTexture(layer) {
-  const width = 1024;
-  const height = 640;
+export function createStudioEnvironmentTexture() {
+  const width = 256;
+  const height = 128;
   const canvas = document.createElement("canvas");
   canvas.width = width;
   canvas.height = height;
   const ctx = canvas.getContext("2d");
+
+  const base = ctx.createLinearGradient(0, 0, 0, height);
+  base.addColorStop(0, "#1E354E");
+  base.addColorStop(0.45, "#0B1424");
+  base.addColorStop(1, "#09101D");
+  ctx.fillStyle = base;
+  ctx.fillRect(0, 0, width, height);
+
+  // Soft overhead studio softbox (#E8F0F4)
+  const topBox = ctx.createRadialGradient(width * 0.5, height * 0.14, 4, width * 0.5, height * 0.14, 72);
+  topBox.addColorStop(0, "rgba(232, 240, 244, 0.95)");
+  topBox.addColorStop(1, "rgba(232, 240, 244, 0)");
+  ctx.fillStyle = topBox;
+  ctx.fillRect(0, 0, width, height);
+
+  // Cool teal rim reflection (#2BB3B8)
+  const tealGlow = ctx.createRadialGradient(width * 0.18, height * 0.45, 4, width * 0.18, height * 0.45, 64);
+  tealGlow.addColorStop(0, "rgba(43, 179, 184, 0.85)");
+  tealGlow.addColorStop(1, "rgba(43, 179, 184, 0)");
+  ctx.fillStyle = tealGlow;
+  ctx.fillRect(0, 0, width, height);
+
+  // Warm amber accent reflection (#FFB454)
+  const amberGlow = ctx.createRadialGradient(width * 0.84, height * 0.55, 3, width * 0.84, height * 0.55, 56);
+  amberGlow.addColorStop(0, "rgba(255, 180, 84, 0.78)");
+  amberGlow.addColorStop(1, "rgba(255, 180, 84, 0)");
+  ctx.fillStyle = amberGlow;
+  ctx.fillRect(0, 0, width, height);
+
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.mapping = THREE.EquirectangularReflectionMapping;
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.needsUpdate = true;
+  return texture;
+}
+
+/**
+ * Generates a CanvasTexture faceplate for one glass slab in The Stack.
+ */
+export function createLayerFaceTexture(layer, isDesktop = true) {
+  const baseW = 1024;
+  const baseH = 640;
+  const scale = isDesktop ? 0.75 : 0.5;
+  const width = baseW;
+  const height = baseH;
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.round(baseW * scale);
+  canvas.height = Math.round(baseH * scale);
+  const ctx = canvas.getContext("2d");
+  ctx.scale(scale, scale);
 
   const textPrimary = "#E8F0F4";
   const textMuted = "#A3B7C6";
@@ -160,7 +212,7 @@ export function createLayerFaceTexture(layer) {
 
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
-  texture.anisotropy = 8;
+  texture.anisotropy = isDesktop ? 4 : 2;
   texture.needsUpdate = true;
   return texture;
 }
@@ -176,10 +228,10 @@ export function createHeadingOccluderTexture(headingEl, containerEl) {
   const containerRect = containerEl.getBoundingClientRect();
   if (containerRect.width < 10 || containerRect.height < 10) return null;
 
-  const scale = Math.min(window.devicePixelRatio || 1, 2);
+  const scale = Math.min(1, 640 / containerRect.width);
   const canvas = document.createElement("canvas");
-  canvas.width = Math.round(containerRect.width * scale);
-  canvas.height = Math.round(containerRect.height * scale);
+  canvas.width = Math.max(64, Math.round(containerRect.width * scale));
+  canvas.height = Math.max(64, Math.round(containerRect.height * scale));
 
   const ctx = canvas.getContext("2d");
   if (!ctx) return null;

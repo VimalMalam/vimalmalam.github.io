@@ -5,6 +5,10 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { profileContent } from "@/content/profile";
 import { usePreferences } from "@/components/providers/PreferencesProvider";
+import {
+  scheduleIdleSetup,
+  scheduleScrollTriggerRefresh,
+} from "@/lib/scheduleScroll";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -18,35 +22,35 @@ export function HowIWorkSection() {
     const el = sectionRef.current;
     if (!el || reducedMotion) return;
 
-    const ctx = gsap.context(() => {
-      const isPhone = window.innerWidth < 768;
-      ScrollTrigger.create({
-        trigger: el,
-        start: "top 72px",
-        end: isPhone ? "+=95%" : "+=155%",
-        pin: true,
-        scrub: 0.4,
-        anticipatePin: 1,
-        invalidateOnRefresh: true,
-        refreshPriority: 5,
-        onUpdate: (self) => {
-          const idx = Math.min(
-            howIWork.length - 1,
-            Math.floor(self.progress * howIWork.length * 0.999)
-          );
-          setActiveStep(idx);
-        },
-      });
-    }, el);
+    let ctx = null;
+    const cancelSetup = scheduleIdleSetup(() => {
+      ctx = gsap.context(() => {
+        const isPhone = window.innerWidth < 768;
+        ScrollTrigger.create({
+          trigger: el,
+          start: "top 72px",
+          end: isPhone ? "+=95%" : "+=155%",
+          pin: true,
+          scrub: 0.4,
+          anticipatePin: 1,
+          invalidateOnRefresh: true,
+          refreshPriority: 5,
+          onUpdate: (self) => {
+            const idx = Math.min(
+              howIWork.length - 1,
+              Math.floor(self.progress * howIWork.length * 0.999)
+            );
+            setActiveStep(idx);
+          },
+        });
+      }, el);
 
-    const rafId = window.requestAnimationFrame(() => {
-      ScrollTrigger.sort();
-      ScrollTrigger.refresh();
-    });
+      scheduleScrollTriggerRefresh(60);
+    }, 90);
 
     return () => {
-      window.cancelAnimationFrame(rafId);
-      ctx.revert();
+      cancelSetup();
+      ctx?.revert();
     };
   }, [reducedMotion, howIWork.length]);
 
@@ -85,12 +89,12 @@ export function HowIWorkSection() {
             return (
               <li
                 key={item.step}
-                className={`surface-card rounded-2xl p-6 transition-all duration-300 ${
+                className={`surface-card rounded-2xl p-6 transition-colors duration-300 ${
                   isCurrent
                     ? "border-[var(--teal)] shadow-lg"
                     : isPast
-                      ? "opacity-85"
-                      : "opacity-65"
+                      ? "border-[var(--border-strong)]"
+                      : "border-[var(--border)]"
                 }`}
               >
                 <div className="flex items-center justify-between pb-3">

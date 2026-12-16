@@ -5,6 +5,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { profileContent } from "@/content/profile";
 import { usePreferences } from "@/components/providers/PreferencesProvider";
+import { scheduleIdleSetup } from "@/lib/scheduleScroll";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -17,29 +18,35 @@ export function StatementSection() {
     const el = sectionRef.current;
     if (!el || reducedMotion) return;
 
-    const ctx = gsap.context(() => {
-      const words = el.querySelectorAll(".statement-word");
-      if (!words.length) return;
+    let ctx = null;
+    const cancelSetup = scheduleIdleSetup(() => {
+      ctx = gsap.context(() => {
+        const words = el.querySelectorAll(".statement-word");
+        if (!words.length) return;
 
-      gsap.fromTo(
-        words,
-        { opacity: 0.16, y: 12 },
-        {
-          opacity: 1,
-          y: 0,
-          stagger: 0.06,
-          ease: "none",
-          scrollTrigger: {
-            trigger: el,
-            start: "top 86%",
-            end: "top 34%",
-            scrub: 0.45,
-          },
-        }
-      );
-    }, el);
+        gsap.fromTo(
+          words,
+          { opacity: 0.16, y: 12 },
+          {
+            opacity: 1,
+            y: 0,
+            stagger: 0.06,
+            ease: "none",
+            scrollTrigger: {
+              trigger: el,
+              start: "top 86%",
+              end: "top 34%",
+              scrub: 0.45,
+            },
+          }
+        );
+      }, el);
+    }, 30);
 
-    return () => ctx.revert();
+    return () => {
+      cancelSetup();
+      ctx?.revert();
+    };
   }, [reducedMotion]);
 
   return (

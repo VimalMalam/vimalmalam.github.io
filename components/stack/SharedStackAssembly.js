@@ -1,15 +1,20 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import { useFrame, useThree } from "@react-three/fiber";
-import { Environment, Lightformer } from "@react-three/drei";
-import { Bloom, EffectComposer } from "@react-three/postprocessing";
 import * as THREE from "three";
 import { stackLayers } from "@/content/skills";
 import {
   createHeadingOccluderTexture,
   createLayerFaceTexture,
+  createStudioEnvironmentTexture,
 } from "@/components/stack/stackTextures";
+
+const DesktopEffects = dynamic(
+  () => import("@/components/stack/DesktopEffects"),
+  { ssr: false }
+);
 
 function createRoundedRectShape(width, height, radius) {
   const shape = new THREE.Shape();
@@ -27,7 +32,7 @@ function createRoundedRectShape(width, height, radius) {
   return shape;
 }
 
-function createChromeFrameGeometry(width, height, radius, border) {
+function createChromeFrameGeometry(width, height, radius, border, isDesktop) {
   const outer = createRoundedRectShape(width, height, radius);
   const iw = width - border * 2;
   const ih = height - border * 2;
@@ -53,8 +58,8 @@ function createChromeFrameGeometry(width, height, radius, border) {
     bevelEnabled: true,
     bevelThickness: 0.025,
     bevelSize: 0.025,
-    bevelSegments: 3,
-    curveSegments: 20,
+    bevelSegments: isDesktop ? 2 : 1,
+    curveSegments: isDesktop ? 12 : 6,
   });
   geom.center();
   geom.rotateX(Math.PI / 2);
@@ -108,7 +113,7 @@ function HeroHeadingOccluder({ headingRef, stageRef, active }) {
       ro?.disconnect();
       currentTex?.dispose();
     };
-  }, [headingRef, stageRef, size.width, size.height]);
+  }, [headingRef, stageRef, size.width]);
 
   useFrame(() => {
     const mesh = meshRef.current;
@@ -267,16 +272,28 @@ export function SharedStackAssembly({
   const assembleElapsed = useRef(0);
   const pulseSpreadRef = useRef(1.45);
   const prevModeRef = useRef("idle");
+  const prevClipPathRef = useRef("none");
+
+  const studioEnv = useMemo(
+    () => (isDesktop ? createStudioEnvironmentTexture() : null),
+    [isDesktop]
+  );
+
+  useEffect(() => {
+    return () => {
+      studioEnv?.dispose();
+    };
+  }, [studioEnv]);
 
   const slabGeometry = useMemo(() => {
     const shape = createRoundedRectShape(3.05, 1.82, 0.2);
     const geom = new THREE.ExtrudeGeometry(shape, {
-      depth: 0.11,
-      bevelEnabled: true,
-      bevelThickness: 0.032,
-      bevelSize: 0.032,
-      bevelSegments: isDesktop ? 4 : 2,
-      curveSegments: isDesktop ? 24 : 12,
+      depth: isDesktop ? 0.11 : 0.14,
+      bevelEnabled: isDesktop,
+      bevelThickness: isDesktop ? 0.032 : 0,
+      bevelSize: isDesktop ? 0.032 : 0,
+      bevelSegments: isDesktop ? 2 : 1,
+      curveSegments: isDesktop ? 12 : 4,
     });
     geom.center();
     geom.rotateX(Math.PI / 2);
@@ -284,21 +301,30 @@ export function SharedStackAssembly({
   }, [isDesktop]);
 
   const frameGeometry = useMemo(
-    () => createChromeFrameGeometry(3.11, 1.88, 0.22, 0.055),
-    []
+    () =>
+      isDesktop
+        ? createChromeFrameGeometry(3.11, 1.88, 0.22, 0.055, true)
+        : null,
+    [isDesktop]
+  );
+
+  const mobileEdgeGeometry = useMemo(
+    () => (!isDesktop ? new THREE.EdgesGeometry(slabGeometry, 20) : null),
+    [isDesktop, slabGeometry]
   );
 
   const faceTextures = useMemo(
-    () => stackLayers.map((layer) => createLayerFaceTexture(layer)),
-    []
+    () => stackLayers.map((layer) => createLayerFaceTexture(layer, isDesktop)),
+    [isDesktop]
   );
 
   useEffect(() => {
     return () => {
       slabGeometry.dispose();
-      frameGeometry.dispose();
+      frameGeometry?.dispose();
+      mobileEdgeGeometry?.dispose();
     };
-  }, [slabGeometry, frameGeometry]);
+  }, [slabGeometry, frameGeometry, mobileEdgeGeometry]);
 
   useEffect(() => {
     return () => {
@@ -321,8 +347,9 @@ export function SharedStackAssembly({
 
     if (!isHero && !isExplained) {
       group.visible = false;
-      if (overlayWrapRef?.current) {
+      if (overlayWrapRef?.current && prevClipPathRef.current !== "none") {
         overlayWrapRef.current.style.clipPath = "none";
+        prevClipPathRef.current = "none";
       }
       return;
     }
@@ -342,17 +369,12 @@ export function SharedStackAssembly({
     }
     group.visible = true;
 
-    // Clip canvas cleanly inside the Stack Explained box so layers never bleed onto other sections or tabs
-    if (overlayWrapRef?.current) {
-      if (isExplained) {
-        const top = Math.max(64, rect.top);
-        const right = Math.max(0, size.width - rect.right);
-        const bottom = Math.max(0, size.height - rect.bottom);
-        const left = Math.max(0, rect.left);
-        overlayWrapRef.current.style.clipPath = `inset(${top}px ${right}px ${bottom}px ${left}px round 16px)`;
-      } else {
-        overlayWrapRef.current.style.clipPath = "none";
-      }
+    const nextClip = isExplained
+      ? `inset(${Math.max(64, Math.round(rect.top))}px ${Math.max(0, Math.round(size.width - rect.right))}px ${Math.max(0, Math.round(size.height - rect.bottom))}px ${Math.max(0, Math.round(rect.left))}px round 16px)`
+      : "none";
+    if (overlayWrapRef?.current && prevClipPathRef.current !== nextClip) {
+      overlayWrapRef.current.style.clipPath = nextClip;
+      prevClipPathRef.current = nextClip;
     }
 
     const fovRad = THREE.MathUtils.degToRad(camera.fov);
@@ -526,45 +548,21 @@ export function SharedStackAssembly({
 
   return (
     <>
-      <ambientLight intensity={isLight ? 0.9 : 0.5} />
-      <directionalLight position={[5, 7, 6]} intensity={1.15} color="#E8F0F4" />
-      <directionalLight position={[-6, -3, 4]} intensity={0.75} color="#2BB3B8" />
+      <ambientLight intensity={isLight ? 0.95 : isDesktop ? 0.5 : 0.72} />
+      <hemisphereLight
+        args={["#E8F0F4", "#0B1424", isDesktop ? 0.35 : 0.7]}
+      />
+      <directionalLight
+        position={[5, 7, 6]}
+        intensity={isDesktop ? 1.15 : 1.55}
+        color="#E8F0F4"
+      />
+      <directionalLight
+        position={[-6, -3, 4]}
+        intensity={isDesktop ? 0.75 : 1.05}
+        color="#2BB3B8"
+      />
       <pointLight position={[2.5, 1.5, 3.5]} intensity={1.8} color="#FFB454" />
-
-      <Environment resolution={256} frames={1}>
-        <Lightformer
-          form="rect"
-          intensity={1.55}
-          color="#E8F0F4"
-          scale={[10, 2.5, 1]}
-          position={[0, 5, 3]}
-          rotation={[Math.PI / 3, 0, 0]}
-        />
-        <Lightformer
-          form="rect"
-          intensity={1.25}
-          color="#2BB3B8"
-          scale={[6, 5, 1]}
-          position={[-5, 1, 2]}
-          rotation={[0, Math.PI / 2, 0]}
-        />
-        <Lightformer
-          form="rect"
-          intensity={1.15}
-          color="#FFB454"
-          scale={[5, 3, 1]}
-          position={[5, -1, 3]}
-          rotation={[0, -Math.PI / 2, 0]}
-        />
-        <Lightformer
-          form="ring"
-          intensity={0.9}
-          color="#E8F0F4"
-          scale={5}
-          position={[0, -5, 1]}
-          rotation={[-Math.PI / 2, 0, 0]}
-        />
-      </Environment>
 
       <HeroHeadingOccluder
         headingRef={heroHeadingRef}
@@ -605,43 +603,68 @@ export function SharedStackAssembly({
               }}
             >
               <mesh geometry={slabGeometry} renderOrder={2}>
-                <meshPhysicalMaterial
-                  color={
-                    isHighlighted
-                      ? "#2BB3B8"
-                      : isLight
-                        ? "#1E3A58"
-                        : "#15243A"
-                  }
-                  transparent
-                  opacity={
-                    isHighlighted
-                      ? isDesktop
-                        ? 0.56
-                        : 0.74
-                      : isDesktop
-                        ? 0.45
-                        : 0.62
-                  }
-                  depthWrite={false}
-                  roughness={0.1}
-                  metalness={0.12}
-                  clearcoat={1}
-                  clearcoatRoughness={0.08}
-                  reflectivity={0.9}
-                  ior={1.5}
-                  envMapIntensity={1.25}
-                />
+                {isDesktop ? (
+                  <meshPhysicalMaterial
+                    color={
+                      isHighlighted
+                        ? "#2BB3B8"
+                        : isLight
+                          ? "#1E3A58"
+                          : "#15243A"
+                    }
+                    transparent
+                    opacity={
+                      isHighlighted ? 0.56 : 0.45
+                    }
+                    depthWrite={false}
+                    roughness={0.1}
+                    metalness={0.12}
+                    clearcoat={1}
+                    clearcoatRoughness={0.08}
+                    reflectivity={0.9}
+                    ior={1.5}
+                    envMap={studioEnv}
+                    envMapIntensity={1.25}
+                  />
+                ) : (
+                  <meshStandardMaterial
+                    color={
+                      isHighlighted
+                        ? "#2BB3B8"
+                        : isLight
+                          ? "#1E3A58"
+                          : "#1C324F"
+                    }
+                    emissive={isHighlighted ? "#1C6B70" : "#102840"}
+                    emissiveIntensity={0.7}
+                    transparent
+                    opacity={isHighlighted ? 0.78 : 0.66}
+                    depthWrite={false}
+                    roughness={0.2}
+                    metalness={0.22}
+                  />
+                )}
               </mesh>
 
-              <mesh geometry={frameGeometry} renderOrder={2}>
-                <meshStandardMaterial
-                  color={isHighlighted ? "#FFB454" : "#D5E2EC"}
-                  metalness={0.92}
-                  roughness={0.18}
-                  envMapIntensity={1.35}
-                />
-              </mesh>
+              {frameGeometry ? (
+                <mesh geometry={frameGeometry} renderOrder={2}>
+                  <meshStandardMaterial
+                    color={isHighlighted ? "#FFB454" : "#D5E2EC"}
+                    metalness={0.92}
+                    roughness={0.18}
+                    envMap={studioEnv}
+                    envMapIntensity={1.35}
+                  />
+                </mesh>
+              ) : mobileEdgeGeometry ? (
+                <lineSegments geometry={mobileEdgeGeometry} renderOrder={2}>
+                  <lineBasicMaterial
+                    color={isHighlighted ? "#FFB454" : "#89DCE2"}
+                    transparent
+                    opacity={isHighlighted ? 0.95 : 0.62}
+                  />
+                </lineSegments>
+              ) : null}
 
               <mesh
                 position={[0, 0.092, 0]}
@@ -663,16 +686,7 @@ export function SharedStackAssembly({
         <RequestPulses isDesktop={isDesktop} spreadRef={pulseSpreadRef} />
       </group>
 
-      {isDesktop ? (
-        <EffectComposer multisampling={0}>
-          <Bloom
-            mipmapBlur
-            luminanceThreshold={2.1}
-            luminanceSmoothing={0.22}
-            intensity={0.55}
-          />
-        </EffectComposer>
-      ) : null}
+      {isDesktop ? <DesktopEffects /> : null}
     </>
   );
 }

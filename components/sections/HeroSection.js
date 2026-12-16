@@ -148,6 +148,7 @@ export function HeroSection() {
             {tier !== "static" ? (
               <div
                 ref={heroStageRef}
+                role="region"
                 onPointerDown={handlePointerDown}
                 onPointerMove={handlePointerMove}
                 onPointerUp={handlePointerUp}

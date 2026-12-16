@@ -8,6 +8,10 @@ import { usePreferences } from "@/components/providers/PreferencesProvider";
 import { useSmoothScroll } from "@/components/providers/SmoothScrollProvider";
 import { useSharedStack } from "@/components/stack/SharedStackProvider";
 import { StackStaticPreview } from "@/components/stack/StackStaticPreview";
+import {
+  scheduleIdleSetup,
+  scheduleScrollTriggerRefresh,
+} from "@/lib/scheduleScroll";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -32,47 +36,47 @@ export function StackExplainedSection() {
       return;
     }
 
-    const ctx = gsap.context(() => {
-      const isPhone = window.innerWidth < 768;
-      const st = ScrollTrigger.create({
-        trigger: el,
-        start: "top 64px",
-        end: isPhone ? "+=135%" : "+=240%",
-        pin: true,
-        scrub: 0.5,
-        anticipatePin: 1,
-        refreshPriority: 10,
-        onUpdate: (self) => {
-          explainedStateRef.current.progress = self.progress;
-          explainedStateRef.current.isActive = true;
-          const idx = Math.min(
-            stackLayers.length - 1,
-            Math.floor(self.progress * stackLayers.length * 0.999)
-          );
-          if (explainedStateRef.current.activeIndex !== idx) {
-            explainedStateRef.current.activeIndex = idx;
-            setActiveExplainedIndex(idx);
-          }
-        },
-        onLeave: () => {
-          explainedStateRef.current.isActive = false;
-        },
-        onLeaveBack: () => {
-          explainedStateRef.current.isActive = false;
-        },
-      });
-      triggerRef.current = st;
-    }, el);
+    let ctx = null;
+    const cancelSetup = scheduleIdleSetup(() => {
+      ctx = gsap.context(() => {
+        const isPhone = window.innerWidth < 768;
+        const st = ScrollTrigger.create({
+          trigger: el,
+          start: "top 64px",
+          end: isPhone ? "+=135%" : "+=240%",
+          pin: true,
+          scrub: 0.5,
+          anticipatePin: 1,
+          refreshPriority: 10,
+          onUpdate: (self) => {
+            explainedStateRef.current.progress = self.progress;
+            explainedStateRef.current.isActive = true;
+            const idx = Math.min(
+              stackLayers.length - 1,
+              Math.floor(self.progress * stackLayers.length * 0.999)
+            );
+            if (explainedStateRef.current.activeIndex !== idx) {
+              explainedStateRef.current.activeIndex = idx;
+              setActiveExplainedIndex(idx);
+            }
+          },
+          onLeave: () => {
+            explainedStateRef.current.isActive = false;
+          },
+          onLeaveBack: () => {
+            explainedStateRef.current.isActive = false;
+          },
+        });
+        triggerRef.current = st;
+      }, el);
 
-    const rafId = window.requestAnimationFrame(() => {
-      ScrollTrigger.sort();
-      ScrollTrigger.refresh();
-    });
+      scheduleScrollTriggerRefresh(60);
+    }, 60);
 
     return () => {
-      window.cancelAnimationFrame(rafId);
+      cancelSetup();
       triggerRef.current = null;
-      ctx.revert();
+      ctx?.revert();
     };
   }, [reducedMotion, tier, explainedStateRef, setActiveExplainedIndex]);
 

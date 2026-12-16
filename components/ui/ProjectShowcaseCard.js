@@ -7,6 +7,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ArrowUpRight } from "lucide-react";
 import { usePreferences } from "@/components/providers/PreferencesProvider";
 import { ProjectCaseStudyLink } from "@/components/ui/ProjectCaseStudyLink";
+import { scheduleIdleSetup } from "@/lib/scheduleScroll";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -24,47 +25,52 @@ export function ProjectShowcaseCard({ project, index }) {
     const reveal = revealRef.current;
     if (!card || !frame || reducedMotion) return;
 
-    const ctx = gsap.context(() => {
-      gsap.fromTo(
-        frame,
-        {
-          transformPerspective: 1400,
-          rotateX: 5,
-          scale: 0.96,
-        },
-        {
-          rotateX: 0,
-          scale: 1,
-          ease: "none",
-          scrollTrigger: {
-            trigger: card,
-            start: "top 88%",
-            end: "center 55%",
-            scrub: 0.6,
-          },
-        }
-      );
-
-      if (reveal) {
+    let ctx = null;
+    const cancelSetup = scheduleIdleSetup(() => {
+      ctx = gsap.context(() => {
         gsap.fromTo(
-          reveal,
-          { clipPath: "inset(8% 0% 8% 0% round 12px)", opacity: 0.7 },
+          frame,
           {
-            clipPath: "inset(0% 0% 0% 0% round 12px)",
-            opacity: 1,
-            ease: "power2.out",
+            transformPerspective: 1400,
+            rotateX: 5,
+            scale: 0.96,
+          },
+          {
+            rotateX: 0,
+            scale: 1,
+            ease: "none",
             scrollTrigger: {
-              trigger: reveal,
-              start: "top 85%",
-              end: "center 60%",
-              scrub: 0.5,
+              trigger: card,
+              start: "top 88%",
+              end: "center 55%",
+              scrub: 0.6,
             },
           }
         );
-      }
-    }, card);
 
-    return () => ctx.revert();
+        if (reveal) {
+          gsap.fromTo(
+            reveal,
+            { clipPath: "inset(8% 0% 8% 0% round 12px)" },
+            {
+              clipPath: "inset(0% 0% 0% 0% round 12px)",
+              ease: "power2.out",
+              scrollTrigger: {
+                trigger: reveal,
+                start: "top 85%",
+                end: "center 60%",
+                scrub: 0.5,
+              },
+            }
+          );
+        }
+      }, card);
+    }, 110);
+
+    return () => {
+      cancelSetup();
+      ctx?.revert();
+    };
   }, [reducedMotion]);
 
   const handlePointerMove = (e) => {

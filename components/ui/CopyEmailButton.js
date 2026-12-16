@@ -36,7 +36,9 @@ export function CopyEmailButton({ email, className = "" }) {
         type="button"
         onClick={handleCopy}
         className={`inline-flex items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--surface-elevated)] px-3.5 py-2 text-sm font-medium text-[var(--text)] transition-colors hover:border-[var(--border-strong)] ${className}`}
-        aria-label={copied ? "Email copied to clipboard" : `Copy ${email}`}
+        aria-label={
+          copied ? "Copied email to clipboard" : `Copy email: ${email}`
+        }
       >
         {copied ? (
           <Check className="h-4 w-4 text-[var(--teal)]" aria-hidden="true" />

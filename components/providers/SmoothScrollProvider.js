@@ -6,6 +6,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
 import { usePreferences } from "@/components/providers/PreferencesProvider";
+import { scheduleScrollTriggerRefresh } from "@/lib/scheduleScroll";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -49,12 +50,9 @@ export function SmoothScrollProvider({ children }) {
     gsap.ticker.add(tick);
     gsap.ticker.lagSmoothing(0);
 
-    const rafId = window.requestAnimationFrame(() => {
-      ScrollTrigger.refresh();
-    });
+    scheduleScrollTriggerRefresh(120);
 
     return () => {
-      window.cancelAnimationFrame(rafId);
       gsap.ticker.remove(tick);
       lenis.off("scroll", onScroll);
       lenis.destroy();

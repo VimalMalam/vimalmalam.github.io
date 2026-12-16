@@ -5,6 +5,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { profileContent } from "@/content/profile";
 import { usePreferences } from "@/components/providers/PreferencesProvider";
+import { scheduleIdleSetup } from "@/lib/scheduleScroll";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -19,24 +20,30 @@ export function ExperienceSection() {
     const line = lineRef.current;
     if (!container || !line || reducedMotion) return;
 
-    const ctx = gsap.context(() => {
-      gsap.fromTo(
-        line,
-        { scaleY: 0 },
-        {
-          scaleY: 1,
-          ease: "none",
-          scrollTrigger: {
-            trigger: container,
-            start: "top 75%",
-            end: "bottom 65%",
-            scrub: 0.4,
-          },
-        }
-      );
-    }, container);
+    let ctx = null;
+    const cancelSetup = scheduleIdleSetup(() => {
+      ctx = gsap.context(() => {
+        gsap.fromTo(
+          line,
+          { scaleY: 0 },
+          {
+            scaleY: 1,
+            ease: "none",
+            scrollTrigger: {
+              trigger: container,
+              start: "top 75%",
+              end: "bottom 65%",
+              scrub: 0.4,
+            },
+          }
+        );
+      }, container);
+    }, 130);
 
-    return () => ctx.revert();
+    return () => {
+      cancelSetup();
+      ctx?.revert();
+    };
   }, [reducedMotion]);
 
   return (
