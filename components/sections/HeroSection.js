@@ -1,38 +1,34 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import dynamic from "next/dynamic";
 import Link from "next/link";
 import gsap from "gsap";
 import { ArrowRight, FileText, Move3d } from "lucide-react";
 import { profileContent } from "@/content/profile";
 import { stackLayers } from "@/content/skills";
-import { useDeviceTier } from "@/lib/useDeviceTier";
 import { usePreferences } from "@/components/providers/PreferencesProvider";
 import { useSmoothScroll } from "@/components/providers/SmoothScrollProvider";
+import { useSharedStack } from "@/components/stack/SharedStackProvider";
 import { IntroOverlay } from "@/components/hero/IntroOverlay";
 import { StackStaticPreview } from "@/components/stack/StackStaticPreview";
-
-const TheStackCanvas = dynamic(
-  () => import("@/components/stack/TheStackCanvas"),
-  {
-    ssr: false,
-  }
-);
 
 const ROTATING_ROLES = ["Developer", "Engineer", "Builder"];
 
 export function HeroSection() {
   const { hero } = profileContent;
-  const { tier, dpr } = useDeviceTier();
   const { reducedMotion } = usePreferences();
   const { scrollToTarget } = useSmoothScroll();
+  const {
+    tier,
+    heroStageRef,
+    heroHeadingRef,
+    dragStateRef,
+    activeHeroLayer,
+  } = useSharedStack();
 
-  const stageRef = useRef(null);
-  const headingRef = useRef(null);
   const roleRef = useRef(null);
   const [roleIndex, setRoleIndex] = useState(0);
-  const [activeLayerId, setActiveLayerId] = useState(null);
+  const [isDragging, setIsDragging] = useState(false);
 
   useEffect(() => {
     if (reducedMotion) return;
@@ -65,7 +61,40 @@ export function HeroSection() {
     return () => window.clearInterval(timer);
   }, [reducedMotion]);
 
-  const activeLayer = stackLayers.find((item) => item.id === activeLayerId);
+  const handlePointerDown = (e) => {
+    if (tier === "static") return;
+    dragStateRef.current.dragging = true;
+    dragStateRef.current.moved = false;
+    dragStateRef.current.startX = e.clientX;
+    dragStateRef.current.startY = e.clientY;
+    setIsDragging(true);
+  };
+
+  const handlePointerMove = (e) => {
+    if (!dragStateRef.current.dragging) return;
+    const dx = e.clientX - dragStateRef.current.startX;
+    const dy = e.clientY - dragStateRef.current.startY;
+    if (Math.abs(dx) > 4 || Math.abs(dy) > 4) {
+      dragStateRef.current.moved = true;
+    }
+    dragStateRef.current.startX = e.clientX;
+    dragStateRef.current.startY = e.clientY;
+
+    dragStateRef.current.rotY = Math.max(
+      -1.35,
+      Math.min(1.35, dragStateRef.current.rotY + dx * 0.0075)
+    );
+    dragStateRef.current.targetRestY = dragStateRef.current.rotY * 0.35;
+    dragStateRef.current.rotX = Math.max(
+      -0.55,
+      Math.min(0.55, dragStateRef.current.rotX + dy * 0.0055)
+    );
+  };
+
+  const handlePointerUp = () => {
+    dragStateRef.current.dragging = false;
+    setIsDragging(false);
+  };
 
   return (
     <>
@@ -73,7 +102,6 @@ export function HeroSection() {
 
       <section
         id="home"
-        ref={stageRef}
         className="relative overflow-hidden border-b border-[var(--border)]"
       >
         <div className="mx-auto flex min-h-[calc(100svh-4rem)] max-w-7xl flex-col justify-between px-4 pb-6 pt-5 sm:px-6 sm:pb-8 sm:pt-7 lg:px-8">
@@ -90,8 +118,8 @@ export function HeroSection() {
               <span>
                 {tier === "static"
                   ? "Architecture // Static Stack"
-                  : activeLayer
-                    ? `${activeLayer.index} ${activeLayer.name} · ${activeLayer.tech}`
+                  : activeHeroLayer
+                    ? `${activeHeroLayer.index} ${activeHeroLayer.name} · ${activeHeroLayer.tech}`
                     : "Drag Stack to orbit · Click layer"}
               </span>
             </div>
@@ -100,7 +128,7 @@ export function HeroSection() {
           {/* Center depth stage: full-width name + overlapping 3D Stack */}
           <div className="relative my-auto flex min-h-[440px] flex-col justify-center py-4 sm:min-h-[460px] sm:py-6 md:min-h-[420px]">
             <h1
-              ref={headingRef}
+              ref={heroHeadingRef}
               className="relative z-10 select-none font-display font-extrabold uppercase leading-[0.86] tracking-[-0.045em] text-[var(--text)]"
             >
               <span
@@ -118,15 +146,18 @@ export function HeroSection() {
             </h1>
 
             {tier !== "static" ? (
-              <div className="relative z-20 -mt-8 h-[310px] w-full sm:-mt-14 sm:h-[340px] md:absolute md:inset-0 md:mt-0 md:h-full">
-                <TheStackCanvas
-                  tier={tier}
-                  dpr={dpr}
-                  headingRef={headingRef}
-                  containerRef={stageRef}
-                  onActiveLayerChange={setActiveLayerId}
-                />
-              </div>
+              <div
+                ref={heroStageRef}
+                onPointerDown={handlePointerDown}
+                onPointerMove={handlePointerMove}
+                onPointerUp={handlePointerUp}
+                onPointerCancel={handlePointerUp}
+                onPointerLeave={handlePointerUp}
+                aria-label="Interactive 3D Stack viewport. Drag to rotate or click a layer to jump to its section."
+                className={`relative z-20 -mt-8 h-[310px] w-full touch-pan-y select-none sm:-mt-14 sm:h-[340px] md:absolute md:inset-0 md:mt-0 md:h-full ${
+                  isDragging ? "cursor-grabbing" : "cursor-grab"
+                }`}
+              />
             ) : (
               <div className="relative z-20 mt-4 w-full md:absolute md:right-0 md:top-1/2 md:mt-0 md:w-[440px] md:-translate-y-1/2">
                 <StackStaticPreview compact />
@@ -182,7 +213,7 @@ export function HeroSection() {
               </p>
               <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                 {stackLayers.map((layer) => {
-                  const active = activeLayerId === layer.id;
+                  const active = activeHeroLayer?.id === layer.id;
                   return (
                     <a
                       key={layer.id}

@@ -1,7 +1,7 @@
-import Image from "next/image";
-import { Award, GraduationCap, MapPin } from "lucide-react";
+import { Award, GraduationCap } from "lucide-react";
 import { profileContent } from "@/content/profile";
 import { siteConfig } from "@/content/site";
+import { TiltPortraitCard } from "@/components/ui/TiltPortraitCard";
 
 export function AboutSection() {
   const { about, education, certifications } = profileContent;
@@ -9,12 +9,12 @@ export function AboutSection() {
   return (
     <section
       id="about"
-      className="border-t border-[var(--border)] py-16 sm:py-20"
+      className="border-b border-[var(--border)] py-16 sm:py-24"
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <div className="mb-10 max-w-2xl">
           <p className="font-mono text-xs uppercase tracking-widest text-[var(--teal)]">
-            01 // {about.heading}
+            02 // {about.heading}
           </p>
           <h2 className="mt-2 font-display text-3xl font-bold text-[var(--text)] sm:text-4xl">
             {about.subheading}
@@ -23,25 +23,10 @@ export function AboutSection() {
 
         <div className="grid gap-10 lg:grid-cols-12 lg:items-start">
           <div className="lg:col-span-4">
-            <div className="surface-card overflow-hidden rounded-2xl p-3">
-              <div className="relative aspect-square overflow-hidden rounded-xl bg-[var(--bg)]">
-                <Image
-                  src={about.photo.src}
-                  alt={about.photo.alt}
-                  width={about.photo.width}
-                  height={about.photo.height}
-                  sizes="(max-width: 768px) 92vw, 340px"
-                  className="h-full w-full object-cover object-top"
-                />
-              </div>
-              <div className="mt-3 flex items-center gap-2 px-1 text-sm text-[var(--text-muted)]">
-                <MapPin
-                  className="h-4 w-4 shrink-0 text-[var(--teal)]"
-                  aria-hidden="true"
-                />
-                <span>{siteConfig.location}</span>
-              </div>
-            </div>
+            <TiltPortraitCard
+              photo={about.photo}
+              location={siteConfig.location}
+            />
           </div>
 
           <div className="space-y-8 lg:col-span-8">

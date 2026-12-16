@@ -8,6 +8,14 @@ export const profileContent = {
     primaryCta: { label: "View projects", href: "/#projects" },
     secondaryCta: { label: "Resume", href: "/resume" },
   },
+  statement: {
+    eyebrow: "01 // Engineering Approach",
+    lines: [
+      "Interfaces that stay fast,",
+      "backed by APIs, auth, and relational data,",
+      "engineered cleanly end to end.",
+    ],
+  },
   about: {
     heading: "About",
     subheading: "Engineering across every layer of the web application",

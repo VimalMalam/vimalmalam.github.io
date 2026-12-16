@@ -19,14 +19,15 @@ export function SmoothScrollProvider({ children }) {
   const lenisRef = useRef(null);
 
   useEffect(() => {
-    // Clean up prior ScrollTrigger instances cleanly on route changes.
-    ScrollTrigger.getAll().forEach((trigger) => trigger.kill());
-
     if (reducedMotion) {
       if (lenisRef.current) {
         lenisRef.current.destroy();
         lenisRef.current = null;
       }
+      if (typeof window !== "undefined" && window.__lenis) {
+        delete window.__lenis;
+      }
+      ScrollTrigger.refresh();
       return;
     }
 
@@ -36,6 +37,7 @@ export function SmoothScrollProvider({ children }) {
       syncTouch: false,
     });
     lenisRef.current = lenis;
+    window.__lenis = lenis;
 
     const onScroll = () => ScrollTrigger.update();
     lenis.on("scroll", onScroll);
@@ -47,12 +49,17 @@ export function SmoothScrollProvider({ children }) {
     gsap.ticker.add(tick);
     gsap.ticker.lagSmoothing(0);
 
+    const rafId = window.requestAnimationFrame(() => {
+      ScrollTrigger.refresh();
+    });
+
     return () => {
+      window.cancelAnimationFrame(rafId);
       gsap.ticker.remove(tick);
       lenis.off("scroll", onScroll);
       lenis.destroy();
       lenisRef.current = null;
-      ScrollTrigger.getAll().forEach((trigger) => trigger.kill());
+      if (window.__lenis === lenis) delete window.__lenis;
     };
   }, [reducedMotion, pathname]);
 
@@ -68,8 +75,16 @@ export function SmoothScrollProvider({ children }) {
     }
   };
 
+  const scrollToY = (y) => {
+    if (!reducedMotion && lenisRef.current) {
+      lenisRef.current.scrollTo(y, { duration: 0.9 });
+    } else {
+      window.scrollTo({ top: y, behavior: "auto" });
+    }
+  };
+
   return (
-    <SmoothScrollContext.Provider value={{ scrollToTarget }}>
+    <SmoothScrollContext.Provider value={{ scrollToTarget, scrollToY }}>
       {children}
     </SmoothScrollContext.Provider>
   );
