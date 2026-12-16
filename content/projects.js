@@ -117,12 +117,7 @@ export const projects = [
     ],
     result:
       "Built a complete full-stack social web application published on GitHub.",
-    screenshots: [
-      {
-        src: "/images/projects/social-hub-home.png",
-        alt: "Social Hub home feed screenshot",
-      },
-    ],
+    screenshots: [], // Stored outside public/ (assets-unpublished/social-hub-home.png) until published: true
     links: {
       live: null,
       github: "https://github.com/VimalMalam/social-hub",

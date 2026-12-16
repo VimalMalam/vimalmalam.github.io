@@ -8,6 +8,7 @@ import { SpeedInsights } from "@vercel/speed-insights/next";
 import "./globals.css";
 import { siteConfig } from "@/content/site";
 import { PreferencesProvider } from "@/components/providers/PreferencesProvider";
+import { SmoothScrollProvider } from "@/components/providers/SmoothScrollProvider";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 
@@ -68,11 +69,13 @@ export default function RootLayout({ children }) {
           Skip to content
         </a>
         <PreferencesProvider>
-          <Navbar />
-          <main id="main-content" className="flex-1">
-            {children}
-          </main>
-          <Footer />
+          <SmoothScrollProvider>
+            <Navbar />
+            <main id="main-content" className="flex-1">
+              {children}
+            </main>
+            <Footer />
+          </SmoothScrollProvider>
         </PreferencesProvider>
         <Analytics />
         <SpeedInsights />
