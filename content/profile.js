@@ -20,7 +20,7 @@ export const profileContent = {
     heading: "About",
     subheading: "Engineering across every layer of the web application",
     paragraphs: [
-      "I am a Full Stack Developer based in Ahmedabad, Gujarat, focused on building clear, reliable web applications with React, Node.js, Express, and MySQL.",
+      "I am Vimal Malam (Malam Vimal), a Full Stack Developer based in Ahmedabad, Gujarat, focused on building clear, reliable web applications with React, Node.js, Express, and MySQL.",
       "Across my production work, I design client interfaces alongside REST APIs, JWT device and session management, relational database logic, and multi-channel Firebase notifications.",
     ],
     photo: {

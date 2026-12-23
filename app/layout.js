@@ -56,6 +56,8 @@ export const metadata = {
   publisher: siteConfig.name,
   keywords: [
     "Vimal Malam",
+    "Malam Vimal",
+    "VimalMalam",
     "Full Stack Developer in Ahmedabad",
     "React and Node.js developer",
     "Express.js",
