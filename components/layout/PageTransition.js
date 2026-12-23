@@ -9,18 +9,24 @@ export function PageTransition({ children }) {
   const pathname = usePathname();
   const { reducedMotion } = usePreferences();
   const containerRef = useRef(null);
-  const firstRenderRef = useRef(true);
+  const prevPathnameRef = useRef(pathname);
 
   useEffect(() => {
-    if (firstRenderRef.current) {
-      firstRenderRef.current = false;
+    const el = containerRef.current;
+    if (!el) return;
+
+    if (reducedMotion) {
+      gsap.set(el, { clearProps: "opacity,transform" });
+      prevPathnameRef.current = pathname;
       return;
     }
-    if (reducedMotion || !containerRef.current) return;
+
+    if (prevPathnameRef.current === pathname) return;
+    prevPathnameRef.current = pathname;
 
     const ctx = gsap.context(() => {
       gsap.fromTo(
-        containerRef.current,
+        el,
         { opacity: 0.72, y: 10 },
         { opacity: 1, y: 0, duration: 0.28, ease: "power2.out" }
       );

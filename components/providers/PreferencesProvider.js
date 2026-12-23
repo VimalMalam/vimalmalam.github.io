@@ -1,6 +1,11 @@
 "use client";
 
-import { createContext, useContext, useSyncExternalStore } from "react";
+import {
+  createContext,
+  startTransition,
+  useContext,
+  useSyncExternalStore,
+} from "react";
 import { trackEvent } from "@/lib/analytics";
 
 const PREF_EVENT = "vm-preferences-change";
@@ -70,7 +75,9 @@ export function PreferencesProvider({ children }) {
     } catch {
       // Ignore storage failures in restricted contexts.
     }
-    window.dispatchEvent(new Event(PREF_EVENT));
+    startTransition(() => {
+      window.dispatchEvent(new Event(PREF_EVENT));
+    });
   };
 
   return (

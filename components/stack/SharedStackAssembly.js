@@ -70,12 +70,17 @@ function HeroHeadingOccluder({ headingRef, stageRef, active }) {
   const { size, camera } = useThree();
   const meshRef = useRef(null);
   const [texture, setTexture] = useState(null);
+  const builtWidthRef = useRef(0);
+  const texRef = useRef(null);
 
   useEffect(() => {
+    if (!active || !stageRef?.current || !headingRef?.current) return;
     let disposed = false;
-    let currentTex = null;
 
-    const rebuild = async () => {
+    const rebuild = async (force = false) => {
+      if (!force && texRef.current && builtWidthRef.current === size.width) {
+        return;
+      }
       if (document.fonts?.ready) {
         try {
           await document.fonts.ready;
@@ -83,37 +88,44 @@ function HeroHeadingOccluder({ headingRef, stageRef, active }) {
           // Ignore font readiness errors
         }
       }
-      if (disposed) return;
+      if (disposed || !headingRef?.current || !stageRef?.current) return;
 
       const nextTex = createHeadingOccluderTexture(
-        headingRef?.current,
-        stageRef?.current
+        headingRef.current,
+        stageRef.current
       );
       if (disposed) {
         nextTex?.dispose();
         return;
       }
-      if (currentTex) currentTex.dispose();
-      currentTex = nextTex;
+      if (texRef.current) texRef.current.dispose();
+      texRef.current = nextTex;
+      builtWidthRef.current = size.width;
       setTexture(nextTex);
     };
 
-    rebuild();
+    rebuild(false);
 
     const ro =
-      typeof ResizeObserver !== "undefined" && stageRef?.current
-        ? new ResizeObserver(() => rebuild())
+      typeof ResizeObserver !== "undefined" && stageRef.current
+        ? new ResizeObserver(() => rebuild(true))
         : null;
-    if (ro && stageRef?.current) {
+    if (ro && stageRef.current) {
       ro.observe(stageRef.current);
     }
 
     return () => {
       disposed = true;
       ro?.disconnect();
-      currentTex?.dispose();
     };
-  }, [headingRef, stageRef, size.width]);
+  }, [active, headingRef, stageRef, size.width]);
+
+  useEffect(() => {
+    return () => {
+      texRef.current?.dispose();
+      texRef.current = null;
+    };
+  }, []);
 
   useFrame(() => {
     const mesh = meshRef.current;

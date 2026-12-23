@@ -28,7 +28,7 @@ export function SmoothScrollProvider({ children }) {
       if (typeof window !== "undefined" && window.__lenis) {
         delete window.__lenis;
       }
-      ScrollTrigger.refresh();
+      scheduleScrollTriggerRefresh(120);
       return;
     }
 

@@ -83,7 +83,7 @@ export default function SharedStackCanvas({
     <div
       ref={overlayWrapRef}
       aria-hidden="true"
-      className={`pointer-events-none fixed inset-0 z-20 transition-opacity duration-200 ${
+      className={`pointer-events-none fixed inset-0 z-20 ${
         shouldRender ? "visible opacity-100" : "invisible opacity-0"
       }`}
     >
@@ -120,7 +120,7 @@ export default function SharedStackCanvas({
           activeExplainedIndex={activeExplainedIndex}
           onHoverHeroLayer={onHoverHeroLayer}
           onSelectHeroLayer={handleSelectHeroLayer}
-          activeSectionMode={activeSectionMode}
+          activeSectionMode={paused ? "idle" : activeSectionMode}
         />
       </Canvas>
     </div>
