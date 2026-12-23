@@ -46,12 +46,6 @@ export const siteConfig = {
   // Pre-launch tracker: clear all items before final production launch.
   placeholders: [
     {
-      id: "site-url",
-      location: ".env / Vercel environment",
-      description:
-        "Set NEXT_PUBLIC_SITE_URL to your Vercel production URL or custom domain.",
-    },
-    {
       id: "bsc-degree-title",
       location: "content/profile.js -> education[0]",
       description:

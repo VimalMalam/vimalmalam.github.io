@@ -8,6 +8,8 @@ import {
   getPublishedProjects,
 } from "@/content/projects";
 import { siteConfig } from "@/content/site";
+import { buildProjectBreadcrumbJsonLd } from "@/lib/seo";
+import { JsonLd } from "@/components/seo/JsonLd";
 import { GitHubIcon } from "@/components/ui/SocialIcons";
 
 export async function generateStaticParams() {
@@ -24,9 +26,28 @@ export async function generateMetadata({ params }) {
       title: `Project Not Found | ${siteConfig.name}`,
     };
   }
+  const title = `${project.title} | ${siteConfig.name}`;
+  const url = `/projects/${project.slug}`;
+
   return {
-    title: `${project.title} | ${siteConfig.name}`,
+    title,
     description: project.summary,
+    alternates: {
+      canonical: url,
+    },
+    openGraph: {
+      type: "article",
+      locale: "en_IN",
+      url,
+      siteName: siteConfig.name,
+      title,
+      description: project.summary,
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description: project.summary,
+    },
   };
 }
 
@@ -44,6 +65,7 @@ export default async function ProjectCaseStudyPage({ params }) {
 
   return (
     <article className="mx-auto max-w-4xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
+      <JsonLd data={buildProjectBreadcrumbJsonLd(project)} />
       <div className="flex flex-wrap items-center justify-between gap-4">
         <Link
           href="/#projects"

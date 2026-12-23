@@ -9,6 +9,22 @@ import { ResumeActions } from "@/components/resume/ResumeActions";
 export const metadata = {
   title: siteConfig.seo.resumeTitle,
   description: siteConfig.seo.resumeDescription,
+  alternates: {
+    canonical: "/resume",
+  },
+  openGraph: {
+    type: "profile",
+    locale: "en_IN",
+    url: "/resume",
+    siteName: siteConfig.name,
+    title: siteConfig.seo.resumeTitle,
+    description: siteConfig.seo.resumeDescription,
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: siteConfig.seo.resumeTitle,
+    description: siteConfig.seo.resumeDescription,
+  },
 };
 
 export default function ResumePage() {

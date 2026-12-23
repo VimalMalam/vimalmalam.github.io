@@ -5,6 +5,9 @@ import { siteConfig } from "@/content/site";
 export const metadata = {
   title: `Message Sent | ${siteConfig.name}`,
   description: "Contact submission confirmation.",
+  alternates: {
+    canonical: "/contact/success",
+  },
   robots: {
     index: false,
     follow: false,

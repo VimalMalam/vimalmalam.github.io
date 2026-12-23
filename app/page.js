@@ -1,4 +1,6 @@
 import { siteConfig } from "@/content/site";
+import { buildProfilePageJsonLd } from "@/lib/seo";
+import { JsonLd } from "@/components/seo/JsonLd";
 import { SharedStackProvider } from "@/components/stack/SharedStackProvider";
 import { HeroSection } from "@/components/sections/HeroSection";
 import { StatementSection } from "@/components/sections/StatementSection";
@@ -14,11 +16,28 @@ import { ContactSection } from "@/components/sections/ContactSection";
 export const metadata = {
   title: siteConfig.seo.homeTitle,
   description: siteConfig.seo.homeDescription,
+  alternates: {
+    canonical: "/",
+  },
+  openGraph: {
+    type: "website",
+    locale: "en_IN",
+    url: "/",
+    siteName: siteConfig.name,
+    title: siteConfig.seo.homeTitle,
+    description: siteConfig.seo.homeDescription,
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: siteConfig.seo.homeTitle,
+    description: siteConfig.seo.homeDescription,
+  },
 };
 
 export default function HomePage() {
   return (
     <SharedStackProvider>
+      <JsonLd data={buildProfilePageJsonLd()} />
       <HeroSection />
       <StatementSection />
       <AboutSection />
