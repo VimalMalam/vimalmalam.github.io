@@ -9,6 +9,7 @@ import { useSmoothScroll } from "@/components/providers/SmoothScrollProvider";
 export default function SharedStackCanvas({
   tier,
   dpr,
+  paused = false,
   rootRef,
   heroStageRef,
   heroHeadingRef,
@@ -63,7 +64,7 @@ export default function SharedStackCanvas({
       heroObs?.disconnect();
       expObs?.disconnect();
     };
-  }, [heroStageRef, explainedStageRef]);
+  }, [heroStageRef, explainedStageRef, paused]);
 
   const activeSectionMode = explainedVisible
     ? "explained"
@@ -71,7 +72,7 @@ export default function SharedStackCanvas({
       ? "hero"
       : "idle";
 
-  const shouldRender = activeSectionMode !== "idle" && isTabActive;
+  const shouldRender = !paused && activeSectionMode !== "idle" && isTabActive;
 
   const handleSelectHeroLayer = (layer) => {
     onHoverHeroLayer?.(layer.id);
@@ -83,7 +84,7 @@ export default function SharedStackCanvas({
       ref={overlayWrapRef}
       aria-hidden="true"
       className={`pointer-events-none fixed inset-0 z-20 transition-opacity duration-200 ${
-        shouldRender ? "opacity-100" : "opacity-0"
+        shouldRender ? "visible opacity-100" : "invisible opacity-0"
       }`}
     >
       <Canvas

@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useRef, useState } from "react";
+import { createContext, useContext, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { useDeviceTier } from "@/lib/useDeviceTier";
 import { stackLayers } from "@/content/skills";
@@ -13,7 +13,7 @@ const SharedStackCanvas = dynamic(
 const SharedStackContext = createContext(null);
 
 export function SharedStackProvider({ children }) {
-  const { tier, dpr } = useDeviceTier();
+  const { tier, hardwareTier, dpr, hardwareDpr } = useDeviceTier();
   const rootRef = useRef(null);
   const heroStageRef = useRef(null);
   const heroHeadingRef = useRef(null);
@@ -22,6 +22,17 @@ export function SharedStackProvider({ children }) {
   const [activeHeroLayerId, setActiveHeroLayerId] = useState(null);
   const [activeExplainedIndex, setActiveExplainedIndex] = useState(0);
   const [webglFailed, setWebglFailed] = useState(false);
+  const [canvasEverMounted, setCanvasEverMounted] = useState(false);
+
+  // Keep the WebGL context mounted once created so toggling Reduce Motion
+  // pauses/resumes instantly instead of destroying and recompiling all shaders.
+  useEffect(() => {
+    if (tier === "static" || webglFailed || canvasEverMounted) return;
+    const rafId = window.requestAnimationFrame(() => {
+      setCanvasEverMounted(true);
+    });
+    return () => window.cancelAnimationFrame(rafId);
+  }, [tier, webglFailed, canvasEverMounted]);
 
   const explainedStateRef = useRef({
     progress: 0,
@@ -40,6 +51,10 @@ export function SharedStackProvider({ children }) {
   });
 
   const effectiveTier = webglFailed ? "static" : tier;
+  const shouldKeepCanvasMounted =
+    !webglFailed &&
+    hardwareTier !== "static" &&
+    (effectiveTier !== "static" || canvasEverMounted);
 
   const value = {
     tier: effectiveTier,
@@ -61,10 +76,11 @@ export function SharedStackProvider({ children }) {
   return (
     <SharedStackContext.Provider value={value}>
       <div ref={rootRef} className="relative">
-        {effectiveTier !== "static" ? (
+        {shouldKeepCanvasMounted ? (
           <SharedStackCanvas
-            tier={effectiveTier}
-            dpr={dpr}
+            tier={hardwareTier}
+            dpr={hardwareDpr}
+            paused={effectiveTier === "static"}
             rootRef={rootRef}
             heroStageRef={heroStageRef}
             heroHeadingRef={heroHeadingRef}
