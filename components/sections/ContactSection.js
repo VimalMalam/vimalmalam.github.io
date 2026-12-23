@@ -125,6 +125,7 @@ export function ContactSection() {
                     id="contact-name"
                     name="name"
                     type="text"
+                    autoComplete="name"
                     required
                     placeholder="Your name"
                     className="mt-1.5 w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3.5 py-2.5 text-sm text-[var(--text)] placeholder:text-[var(--text-muted)]"
@@ -142,6 +143,7 @@ export function ContactSection() {
                     id="contact-email"
                     name="email"
                     type="email"
+                    autoComplete="email"
                     required
                     placeholder="you@example.com"
                     className="mt-1.5 w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3.5 py-2.5 text-sm text-[var(--text)] placeholder:text-[var(--text-muted)]"

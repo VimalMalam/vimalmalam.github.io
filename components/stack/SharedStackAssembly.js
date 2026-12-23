@@ -345,7 +345,7 @@ export function SharedStackAssembly({
   }, [faceTextures]);
 
   const heroYs = useMemo(() => [1.32, 0.44, -0.44, -1.32], []);
-  const explodedYs = useMemo(() => [1.95, 0.65, -0.65, -1.95], []);
+  const explodedYs = useMemo(() => [1.48, 0.49, -0.49, -1.48], []);
 
   useFrame((state, rawDelta) => {
     const delta = Math.min(rawDelta, 0.05);
@@ -482,21 +482,17 @@ export function SharedStackAssembly({
         );
       });
     } else {
-      // Signature "The Stack Explained" mode: separate layers in 3D and track camera along active layer
+      // Signature "The Stack Explained" mode: separate layers in 3D while keeping all 4 framed cleanly
       const progress = explainedStateRef.current.progress;
-      const focusY = THREE.MathUtils.lerp(
-        explodedYs[0],
-        explodedYs[3],
-        progress
-      );
+      const focusY = THREE.MathUtils.lerp(0.5, -0.5, progress);
 
       const rotX = 0.36 + (isDesktop ? -state.pointer.y * 0.08 : 0);
       const rotY = -0.34 + progress * 0.28 + (isDesktop ? state.pointer.x * 0.12 : 0);
 
       const heightRatio = rect.height / size.height;
       const explainedScale = isDesktop
-        ? heightRatio * 0.92
-        : heightRatio * 1.08;
+        ? heightRatio * 0.88
+        : heightRatio * 0.94;
 
       const targetGroupY = rectWorldY - focusY * explainedScale;
 
@@ -504,7 +500,7 @@ export function SharedStackAssembly({
         group.rotation.x = rotX;
         group.rotation.y = rotY;
         group.position.set(rectWorldX, targetGroupY, 0.35);
-        pulseSpreadRef.current = 2.0;
+        pulseSpreadRef.current = 1.65;
       } else {
         group.rotation.x = THREE.MathUtils.damp(group.rotation.x, rotX, 5, delta);
         group.rotation.y = THREE.MathUtils.damp(group.rotation.y, rotY, 5, delta);
