@@ -86,14 +86,14 @@ export const projects = [
     published: true,
     permissionGranted: false,
     organization: "Excelsior Technologies",
-    badge: "MVP",
+    // badge: "MVP",
     timeline: "Excelsior Technologies",
     title: "GymOwl",
-    subtitle: "Gym Management Platform (MVP)",
+    subtitle: "Gym Management Platform",
     summary:
-      "Gym management MVP at Excelsior Technologies where I built the user-side backend in Node.js, Express.js, and MySQL stored procedures for the member Flutter app.",
+      "Gym management platform at Excelsior Technologies where I built the user-side backend in Node.js, Express.js, and MySQL stored procedures for the member Flutter app.",
     overview:
-      "GymOwl is a gym management MVP built collaboratively across web/admin, Flutter mobile, and backend contributors. My scope was strictly the user-side backend serving the member Flutter app — not the Flutter UI or the admin side.",
+      "GymOwl is a gym management platform built collaboratively across web/admin, Flutter mobile, and backend contributors. My scope was strictly the user-side backend serving the member Flutter app — not the Flutter UI or the admin side.",
     role:
       "User-Side Backend Developer at Excelsior Technologies (not the Flutter app or admin side) — developed the user-side backend for the member Flutter app, coordinating with web/admin and Flutter developers.",
     stack: ["Node.js", "Express.js", "MySQL (stored procedures)"],
