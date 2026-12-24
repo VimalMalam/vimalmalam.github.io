@@ -1,7 +1,6 @@
 import { siteConfig } from "@/content/site";
 import { buildProfilePageJsonLd, buildWebsiteJsonLd } from "@/lib/seo";
 import { JsonLd } from "@/components/seo/JsonLd";
-import { SharedStackProvider } from "@/components/stack/SharedStackProvider";
 import { HeroSection } from "@/components/sections/HeroSection";
 import { StatementSection } from "@/components/sections/StatementSection";
 import { AboutSection } from "@/components/sections/AboutSection";
@@ -36,7 +35,7 @@ export const metadata = {
 
 export default function HomePage() {
   return (
-    <SharedStackProvider>
+    <>
       <JsonLd data={buildWebsiteJsonLd()} />
       <JsonLd data={buildProfilePageJsonLd()} />
       <HeroSection />
@@ -49,6 +48,6 @@ export default function HomePage() {
       <ExperienceSection />
       <TerminalSection />
       <ContactSection />
-    </SharedStackProvider>
+    </>
   );
 }

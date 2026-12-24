@@ -12,6 +12,13 @@ import { buildProjectBreadcrumbJsonLd } from "@/lib/seo";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { GitHubIcon } from "@/components/ui/SocialIcons";
 
+const LAYER_LABELS = {
+  interface: "Interface",
+  api: "API",
+  data: "Data",
+  notifications: "Notifications",
+};
+
 export async function generateStaticParams() {
   return getPublishedProjects().map((project) => ({
     slug: project.slug,
@@ -26,7 +33,7 @@ export async function generateMetadata({ params }) {
       title: `Project Not Found | ${siteConfig.name}`,
     };
   }
-  const title = `${project.title} | ${siteConfig.name}`;
+  const title = `${project.title}${project.badge ? ` (${project.badge})` : ""} | ${siteConfig.name}`;
   const url = `/projects/${project.slug}`;
 
   return {
@@ -62,6 +69,7 @@ export default async function ProjectCaseStudyPage({ params }) {
   const publishedProjects = getPublishedProjects();
   const currentIndex = publishedProjects.findIndex((p) => p.slug === slug);
   const nextProject = getNextPublishedProject(slug);
+  const hasLinks = Boolean(project.links?.live || project.links?.github);
 
   return (
     <article className="mx-auto max-w-4xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
@@ -82,9 +90,16 @@ export default async function ProjectCaseStudyPage({ params }) {
       </div>
 
       <header className="mt-6 border-b border-[var(--border)] pb-8">
-        <p className="font-mono text-xs uppercase tracking-widest text-[var(--amber)]">
-          Case Study
-        </p>
+        <div className="flex flex-wrap items-center gap-2.5">
+          <p className="font-mono text-xs uppercase tracking-widest text-[var(--amber)]">
+            Case Study · {project.organization}
+          </p>
+          {project.badge ? (
+            <span className="rounded-full border border-[var(--amber)]/50 bg-[var(--amber)]/15 px-2.5 py-0.5 font-mono text-[11px] font-bold uppercase tracking-wider text-[var(--amber)]">
+              {project.badge}
+            </span>
+          ) : null}
+        </div>
         <h1 className="mt-2 font-display text-4xl font-extrabold text-[var(--text)] sm:text-5xl">
           {project.title}
         </h1>
@@ -101,12 +116,39 @@ export default async function ProjectCaseStudyPage({ params }) {
             </span>
           ))}
         </div>
+
+        {hasLinks ? (
+          <div className="mt-6 flex flex-wrap gap-3">
+            {project.links.live ? (
+              <a
+                href={project.links.live}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 rounded-xl bg-[var(--teal)] px-4 py-2 text-sm font-semibold text-[var(--teal-text)]"
+              >
+                <span>Live deployment</span>
+                <ExternalLink className="h-4 w-4" aria-hidden="true" />
+              </a>
+            ) : null}
+            {project.links.github ? (
+              <a
+                href={project.links.github}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 py-2 text-sm font-semibold text-[var(--text)] hover:border-[var(--border-strong)]"
+              >
+                <GitHubIcon className="h-4 w-4" />
+                <span>GitHub repository</span>
+              </a>
+            ) : null}
+          </div>
+        ) : null}
       </header>
 
       {/* Role & Stack Table */}
       <section aria-label="Role and stack summary" className="mt-8">
         <h2 className="font-display text-xl font-bold text-[var(--text)]">
-          Role &amp; Stack
+          My Role &amp; Stack
         </h2>
         <div className="surface-card mt-3 overflow-hidden rounded-2xl">
           <table className="w-full border-collapse text-left text-sm">
@@ -119,18 +161,8 @@ export default async function ProjectCaseStudyPage({ params }) {
                   Organization
                 </th>
                 <td className="px-5 py-3.5 text-[var(--text)]">
-                  {project.organization || "Independent"}
-                </td>
-              </tr>
-              <tr>
-                <th
-                  scope="row"
-                  className="px-5 py-3.5 font-mono text-xs uppercase tracking-wider text-[var(--teal)]"
-                >
-                  Timeline
-                </th>
-                <td className="px-5 py-3.5 text-[var(--text-muted)]">
-                  {project.timeline || "Production"}
+                  {project.organization}
+                  {project.badge ? ` (${project.badge})` : ""}
                 </td>
               </tr>
               <tr>
@@ -151,8 +183,10 @@ export default async function ProjectCaseStudyPage({ params }) {
                 >
                   Stack Layers
                 </th>
-                <td className="px-5 py-3.5 capitalize text-[var(--text)]">
-                  {project.layers.join(" · ")}
+                <td className="px-5 py-3.5 text-[var(--text)]">
+                  {project.layers
+                    .map((layer) => LAYER_LABELS[layer] || layer)
+                    .join(" · ")}
                 </td>
               </tr>
               <tr>
@@ -160,7 +194,7 @@ export default async function ProjectCaseStudyPage({ params }) {
                   scope="row"
                   className="px-5 py-3.5 font-mono text-xs uppercase tracking-wider text-[var(--teal)]"
                 >
-                  Technologies
+                  Stack
                 </th>
                 <td className="px-5 py-3.5 text-[var(--text-muted)]">
                   {project.stack.join(", ")}
@@ -174,25 +208,25 @@ export default async function ProjectCaseStudyPage({ params }) {
       <div className="mt-10 space-y-10">
         <section>
           <h2 className="font-display text-2xl font-bold text-[var(--text)]">
-            Problem
+            Overview
           </h2>
           <p className="mt-3 text-base leading-relaxed text-[var(--text-muted)]">
-            {project.problem}
+            {project.overview}
           </p>
         </section>
 
         <section>
           <h2 className="font-display text-2xl font-bold text-[var(--text)]">
-            How It Works
+            Key Features
           </h2>
           <ul className="mt-3 space-y-2.5 text-base leading-relaxed text-[var(--text-muted)]">
-            {project.howItWorks.map((step) => (
-              <li key={step} className="flex items-start gap-3">
+            {project.keyFeatures.map((feature) => (
+              <li key={feature} className="flex items-start gap-3">
                 <span
                   className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--teal)]"
                   aria-hidden="true"
                 />
-                <span>{step}</span>
+                <span>{feature}</span>
               </li>
             ))}
           </ul>
@@ -200,28 +234,19 @@ export default async function ProjectCaseStudyPage({ params }) {
 
         <section>
           <h2 className="font-display text-2xl font-bold text-[var(--text)]">
-            Challenges
+            Security &amp; Architecture
           </h2>
           <ul className="mt-3 space-y-2.5 text-base leading-relaxed text-[var(--text-muted)]">
-            {project.challenges.map((challenge) => (
-              <li key={challenge} className="flex items-start gap-3">
+            {project.securityAndArchitecture.map((item) => (
+              <li key={item} className="flex items-start gap-3">
                 <span
                   className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--amber)]"
                   aria-hidden="true"
                 />
-                <span>{challenge}</span>
+                <span>{item}</span>
               </li>
             ))}
           </ul>
-        </section>
-
-        <section>
-          <h2 className="font-display text-2xl font-bold text-[var(--text)]">
-            Result
-          </h2>
-          <p className="mt-3 text-base leading-relaxed text-[var(--text-muted)]">
-            {project.result}
-          </p>
         </section>
 
         {project.permissionGranted && project.screenshots.length > 0 ? (
@@ -231,7 +256,7 @@ export default async function ProjectCaseStudyPage({ params }) {
             </h2>
             <div className="mt-4 grid gap-4 sm:grid-cols-2">
               {project.screenshots.map((shot) => (
-                <div
+                <figure
                   key={shot.src}
                   className="overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)]"
                 >
@@ -242,48 +267,11 @@ export default async function ProjectCaseStudyPage({ params }) {
                     height={750}
                     className="h-auto w-full object-cover"
                   />
-                </div>
+                </figure>
               ))}
             </div>
           </section>
         ) : null}
-
-        <section className="surface-card rounded-2xl p-6">
-          <h2 className="font-display text-xl font-bold text-[var(--text)]">
-            Links &amp; Media
-          </h2>
-          {project.links.live || project.links.github ? (
-            <div className="mt-4 flex flex-wrap gap-3">
-              {project.links.live ? (
-                <a
-                  href={project.links.live}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-xl bg-[var(--teal)] px-4 py-2 text-sm font-semibold text-[var(--teal-text)]"
-                >
-                  <span>Live deployment</span>
-                  <ExternalLink className="h-4 w-4" aria-hidden="true" />
-                </a>
-              ) : null}
-              {project.links.github ? (
-                <a
-                  href={project.links.github}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--bg)] px-4 py-2 text-sm font-semibold text-[var(--text)]"
-                >
-                  <GitHubIcon className="h-4 w-4" />
-                  <span>GitHub repository</span>
-                </a>
-              ) : null}
-            </div>
-          ) : (
-            <p className="mt-2 text-sm text-[var(--text-muted)]">
-              Text case study only — screenshots and external project links are
-              pending permission and addition.
-            </p>
-          )}
-        </section>
 
         {/* Next Project Navigation */}
         <section
@@ -301,6 +289,7 @@ export default async function ProjectCaseStudyPage({ params }) {
               <div>
                 <h2 className="font-display text-2xl font-bold text-[var(--text)] group-hover:text-[var(--teal)]">
                   {nextProject.title}
+                  {nextProject.badge ? ` (${nextProject.badge})` : ""}
                 </h2>
                 <p className="mt-1 text-sm text-[var(--text-muted)]">
                   {nextProject.subtitle}
@@ -311,33 +300,7 @@ export default async function ProjectCaseStudyPage({ params }) {
                 aria-hidden="true"
               />
             </Link>
-          ) : (
-            <div className="surface-card mt-3 flex flex-wrap items-center justify-between gap-4 rounded-2xl p-6">
-              <div>
-                <h2 className="font-display text-xl font-bold text-[var(--text)]">
-                  Additional case studies coming soon
-                </h2>
-                <p className="mt-1 text-sm text-[var(--text-muted)]">
-                  Explore my full-stack skills, experience, or HTML resume next.
-                </p>
-              </div>
-              <div className="flex flex-wrap gap-3">
-                <Link
-                  href="/#projects"
-                  className="rounded-xl border border-[var(--border)] bg-[var(--bg)] px-4 py-2 text-sm font-medium text-[var(--text)] hover:border-[var(--border-strong)]"
-                >
-                  All projects
-                </Link>
-                <Link
-                  href="/resume"
-                  className="inline-flex items-center gap-2 rounded-xl bg-[var(--teal)] px-4 py-2 text-sm font-semibold text-[var(--teal-text)] hover:opacity-90"
-                >
-                  <span>View resume</span>
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                </Link>
-              </div>
-            </div>
-          )}
+          ) : null}
         </section>
       </div>
     </article>

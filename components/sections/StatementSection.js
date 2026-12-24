@@ -1,53 +1,34 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useEffect, useRef, useState } from "react";
 import { profileContent } from "@/content/profile";
 import { usePreferences } from "@/components/providers/PreferencesProvider";
-import { scheduleIdleSetup } from "@/lib/scheduleScroll";
-
-gsap.registerPlugin(ScrollTrigger);
 
 export function StatementSection() {
   const { statement } = profileContent;
   const { reducedMotion } = usePreferences();
   const sectionRef = useRef(null);
+  const [revealed, setRevealed] = useState(false);
 
   useEffect(() => {
     const el = sectionRef.current;
-    if (!el || reducedMotion) return;
+    if (!el || reducedMotion || revealed) return;
 
-    let ctx = null;
-    const cancelSetup = scheduleIdleSetup(() => {
-      ctx = gsap.context(() => {
-        const words = el.querySelectorAll(".statement-word");
-        if (!words.length) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry?.isIntersecting) {
+          setRevealed(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.25 }
+    );
+    observer.observe(el);
 
-        gsap.fromTo(
-          words,
-          { opacity: 0.16, y: 12 },
-          {
-            opacity: 1,
-            y: 0,
-            stagger: 0.06,
-            ease: "none",
-            scrollTrigger: {
-              trigger: el,
-              start: "top 86%",
-              end: "top 34%",
-              scrub: 0.45,
-            },
-          }
-        );
-      }, el);
-    }, 30);
+    return () => observer.disconnect();
+  }, [reducedMotion, revealed]);
 
-    return () => {
-      cancelSetup();
-      ctx?.revert();
-    };
-  }, [reducedMotion]);
+  const show = reducedMotion || revealed;
 
   return (
     <section
@@ -62,15 +43,16 @@ export function StatementSection() {
 
         <h2 className="mt-6 space-y-2 font-display text-3xl font-extrabold leading-[1.06] tracking-tight text-[var(--text)] sm:text-5xl lg:text-6xl">
           {statement.lines.map((line, lineIdx) => (
-            <span key={line} className="block">
-              {line.split(" ").map((word, wordIdx) => (
-                <span
-                  key={`${lineIdx}-${wordIdx}`}
-                  className="statement-word mr-[0.26em] inline-block"
-                >
-                  {word}
-                </span>
-              ))}
+            <span
+              key={line}
+              style={{
+                transitionDelay: show && !reducedMotion ? `${lineIdx * 110}ms` : "0ms",
+              }}
+              className={`block transition-[opacity,transform] duration-500 ease-out ${
+                show ? "translate-y-0 opacity-100" : "translate-y-3 opacity-80"
+              }`}
+            >
+              {line}
             </span>
           ))}
         </h2>

@@ -124,6 +124,332 @@ section[id] {
   backdrop-filter: blur(10px);
 }
 
+/* ===========================
+   Intro Overlay (CSS only)
+   =========================== */
+@keyframes intro-fade-out {
+  0%, 72% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-24px);
+    pointer-events: none;
+  }
+}
+
+@keyframes intro-layer-in {
+  0% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.intro-overlay {
+  animation: intro-fade-out 1.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.intro-layer-group {
+  opacity: 0;
+  animation: intro-layer-in 0.38s ease-out forwards;
+}
+
+@keyframes role-swap-in {
+  0% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.role-swap {
+  animation: role-swap-in 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* ===========================
+   Pure CSS 3D Hero Stack
+   =========================== */
+.css-stack-glow {
+  background: radial-gradient(
+    circle at 50% 50%,
+    rgba(43, 179, 184, 0.22) 0%,
+    rgba(255, 180, 84, 0.08) 42%,
+    transparent 72%
+  );
+}
+
+.css-stack-perspective {
+  perspective: 1100px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.css-stack-rig {
+  position: relative;
+  width: 224px;
+  height: 136px;
+  transform-style: preserve-3d;
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+  margin-top: 5rem;
+  --layer-step: 46px;
+}
+
+@media (min-width: 640px) {
+  .css-stack-rig {
+    width: 280px;
+    height: 168px;
+    margin-top: 5.5rem;
+    --layer-step: 58px;
+  }
+}
+
+@media (min-width: 768px) {
+  .css-stack-rig {
+    margin-top: 6rem;
+    --layer-step: 60px;
+  }
+}
+
+.css-stack-rig-dragging {
+  transition: none;
+}
+
+.css-stack-rails {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  pointer-events: none;
+}
+
+.css-stack-rail {
+  position: absolute;
+  width: 1.5px;
+  height: 230px;
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    rgba(43, 179, 184, 0.55) 18%,
+    rgba(43, 179, 184, 0.55) 82%,
+    transparent
+  );
+  transform-origin: center center;
+}
+
+.css-stack-rail-0 {
+  left: 16%;
+  top: -36px;
+  transform: translateZ(105px) rotateX(90deg);
+}
+
+.css-stack-rail-1 {
+  right: 16%;
+  top: -36px;
+  transform: translateZ(105px) rotateX(90deg);
+}
+
+.css-stack-rail-2 {
+  left: 16%;
+  bottom: -36px;
+  transform: translateZ(105px) rotateX(90deg);
+}
+
+.css-stack-rail-3 {
+  right: 16%;
+  bottom: -36px;
+  transform: translateZ(105px) rotateX(90deg);
+}
+
+@keyframes stack-pulse-travel {
+  0% {
+    transform: translate3d(-50%, -84px, 0) scale(0.85);
+    opacity: 0;
+  }
+  15%, 85% {
+    opacity: 1;
+  }
+  50% {
+    transform: translate3d(-50%, 0px, 0) scale(1.1);
+  }
+  100% {
+    transform: translate3d(-50%, 84px, 0) scale(0.85);
+    opacity: 0;
+  }
+}
+
+.css-stack-pulse {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  background-color: #ffb454;
+  box-shadow: 0 0 12px 2px rgba(255, 180, 84, 0.9);
+  animation: stack-pulse-travel 2.8s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.css-stack-pulse-1 {
+  animation-delay: -0.95s;
+  animation-direction: reverse;
+}
+
+.css-stack-pulse-2 {
+  animation-delay: -1.9s;
+}
+
+@keyframes stack-tray-float {
+  0%, 100% {
+    transform: translateZ(var(--layer-z));
+  }
+  50% {
+    transform: translateZ(calc(var(--layer-z) + 6px));
+  }
+}
+
+.css-stack-tray {
+  --layer-z: calc(var(--layer-idx) * var(--layer-step));
+  position: absolute;
+  inset: 0;
+  border-radius: 16px;
+  transform-style: preserve-3d;
+  transform: translateZ(var(--layer-z));
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+}
+
+.css-stack-tray-float {
+  animation: stack-tray-float 4.8s ease-in-out infinite;
+  animation-delay: var(--layer-delay);
+}
+
+.css-stack-tray-active {
+  animation-play-state: paused;
+  transform: translateZ(calc(var(--layer-z) + 18px)) scale(1.03);
+}
+
+.css-stack-tray-edge {
+  position: absolute;
+  inset: 0;
+  border-radius: 16px;
+  transform: translateZ(-10px);
+  background: linear-gradient(135deg, rgba(43, 179, 184, 0.52), rgba(21, 36, 58, 0.9));
+  border: 1px solid rgba(43, 179, 184, 0.45);
+  box-shadow: 0 18px 34px -18px rgba(0, 0, 0, 0.72);
+}
+
+[data-theme="light"] .css-stack-tray-edge {
+  background: linear-gradient(135deg, rgba(15, 111, 115, 0.45), rgba(11, 20, 36, 0.18));
+  border-color: rgba(15, 111, 115, 0.4);
+  box-shadow: 0 14px 26px -14px rgba(11, 20, 36, 0.35);
+}
+
+.css-stack-tray-surface {
+  position: relative;
+  display: flex;
+  height: 100%;
+  width: 100%;
+  flex-direction: column;
+  justify-content: space-between;
+  border-radius: 16px;
+  padding: 14px 16px;
+  background: linear-gradient(
+    145deg,
+    rgba(21, 36, 58, 0.9) 0%,
+    rgba(11, 20, 36, 0.84) 100%
+  );
+  border: 1px solid rgba(213, 226, 236, 0.42);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.25),
+    0 1px 0 rgba(43, 179, 184, 0.4);
+  transition: border-color 180ms ease, box-shadow 180ms ease;
+}
+
+[data-theme="light"] .css-stack-tray-surface {
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.95) 0%,
+    rgba(232, 240, 244, 0.92) 100%
+  );
+  border-color: rgba(15, 111, 115, 0.42);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+.css-stack-tray-active .css-stack-tray-surface {
+  border-color: var(--amber);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    0 0 22px rgba(255, 180, 84, 0.35);
+}
+
+.css-stack-paused .css-stack-tray-float,
+.css-stack-paused .css-stack-pulse {
+  animation-play-state: paused !important;
+}
+
+/* ===========================
+   Quiz Answer Flow (Task 2)
+   =========================== */
+.quiz-flow-perspective {
+  perspective: 1100px;
+}
+
+.quiz-flow-track {
+  transform: rotateX(4deg);
+  transform-style: preserve-3d;
+}
+
+.quiz-flow-station {
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), border-color 200ms ease, background-color 200ms ease;
+  will-change: transform;
+}
+
+.quiz-flow-station-active {
+  transform: translateY(-4px);
+}
+
+.quiz-flow-packet-slot {
+  transition: transform 650ms cubic-bezier(0.22, 1, 0.36, 1), opacity 250ms ease;
+  will-change: transform, opacity;
+}
+
+.quiz-flow-packet {
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  background-color: #ffb454;
+  box-shadow:
+    0 0 0 5px rgba(255, 180, 84, 0.22),
+    0 0 18px 4px rgba(255, 180, 84, 0.85);
+}
+
+@keyframes quiz-panel-in {
+  0% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.quiz-flow-panel-enter {
+  animation: quiz-panel-in 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
 html[data-reduced-motion="true"] *,
 html[data-reduced-motion="true"] *::before,
 html[data-reduced-motion="true"] *::after {

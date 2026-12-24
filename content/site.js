@@ -46,40 +46,16 @@ export const siteConfig = {
   // Pre-launch tracker: clear all items before final production launch.
   placeholders: [
     {
-      id: "bsc-degree-title",
-      location: "content/profile.js -> education[0]",
-      description:
-        "Confirm the exact degree title printed on your B.Sc. IT certificate.",
-    },
-    {
       id: "resume-pdf",
-      location: "content/profile.js -> resume.pdfUrl & public/resume/",
+      location: "content/profile.js -> resume.pdfUrl",
       description:
-        "Replace your existing resume PDF (remove any 'B.Tech' mention) and provide the PDF file for download.",
+        "Keep pdfUrl null (or upload a phone-number-free PDF) so no personal phone number is published.",
     },
     {
       id: "gk-quiz-media",
       location: "content/projects.js -> gk-quiz",
       description:
-        "Add GK Quiz screenshots, permission confirmation, and repository/live links if applicable.",
-    },
-    {
-      id: "resumeup-details",
-      location: "content/projects.js -> resumeup",
-      description:
-        "Fill in ResumeUp stack, features, problem, result, GitHub URL, and live URL, then set published: true.",
-    },
-    {
-      id: "gymowl-approval",
-      location: "content/projects.js -> gymowl",
-      description:
-        "Keep published: false until approved, and add project links/screenshots when ready.",
-    },
-    {
-      id: "social-hub-status",
-      location: "content/projects.js -> social-hub",
-      description:
-        "Kept with published: false per instructions; set published: true if you choose to showcase it.",
+        "Add GK Quiz screenshots only if permission is granted by Excelsior Technologies.",
     },
   ],
 };

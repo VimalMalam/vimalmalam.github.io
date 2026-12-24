@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, ExternalLink } from "lucide-react";
 import { siteConfig } from "@/content/site";
 import { profileContent } from "@/content/profile";
 import { skillGroups } from "@/content/skills";
@@ -53,20 +53,12 @@ export default function ResumePage() {
             {siteConfig.name}
           </h1>
           <p className="mt-1 text-lg font-semibold text-[var(--teal)]">
-            {siteConfig.roleTitle}
+            {profileContent.hero.title} · React.js, Node.js, Express.js, MySQL
           </p>
           <div className="print-muted mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm text-[var(--text-muted)]">
-            <span>{siteConfig.location}</span>
+            <span>{profileContent.hero.eyebrow}</span>
             <a href={`mailto:${siteConfig.email}`} className="hover:underline">
               {siteConfig.email}
-            </a>
-            <a
-              href={siteConfig.social.github}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hover:underline"
-            >
-              github.com/VimalMalam
             </a>
             <a
               href={siteConfig.social.linkedin}
@@ -76,46 +68,29 @@ export default function ResumePage() {
             >
               linkedin.com/in/vimal-malam
             </a>
+            <a
+              href={siteConfig.social.github}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:underline"
+            >
+              github.com/VimalMalam
+            </a>
           </div>
         </header>
 
         <section className="mt-6">
           <h2 className="font-display text-lg font-bold uppercase tracking-wider text-[var(--teal)]">
-            Summary
+            Professional Summary
           </h2>
           <p className="print-muted mt-2 text-sm leading-relaxed text-[var(--text-muted)] sm:text-base">
             {profileContent.hero.summary}
           </p>
         </section>
 
-        <section className="mt-7">
-          <h2 className="font-display text-lg font-bold uppercase tracking-wider text-[var(--teal)]">
-            Experience
-          </h2>
-          <div className="mt-3 space-y-5">
-            {profileContent.experience.map((job) => (
-              <div key={job.id} className="print-avoid-break">
-                <div className="flex flex-wrap items-baseline justify-between gap-2">
-                  <h3 className="font-display text-base font-bold text-[var(--text)] sm:text-lg">
-                    {job.role} — {job.company}
-                  </h3>
-                  <span className="print-muted font-mono text-xs text-[var(--text-muted)]">
-                    {job.period}
-                  </span>
-                </div>
-                <ul className="print-muted mt-2 list-disc space-y-1 pl-5 text-sm text-[var(--text-muted)]">
-                  {job.bullets.map((bullet) => (
-                    <li key={bullet}>{bullet}</li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </div>
-        </section>
-
         <section className="mt-7 print-avoid-break">
           <h2 className="font-display text-lg font-bold uppercase tracking-wider text-[var(--teal)]">
-            Skills
+            Technical Skills
           </h2>
           <dl className="mt-3 grid gap-3 sm:grid-cols-2">
             {skillGroups.map((group) => (
@@ -131,19 +106,76 @@ export default function ResumePage() {
           </dl>
         </section>
 
-        <section className="mt-7 print-avoid-break">
+        <section className="mt-7">
+          <h2 className="font-display text-lg font-bold uppercase tracking-wider text-[var(--teal)]">
+            Work Experience
+          </h2>
+          <div className="mt-3 space-y-5">
+            {profileContent.experience.map((job) => (
+              <div key={job.id} className="print-avoid-break">
+                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <h3 className="font-display text-base font-bold text-[var(--text)] sm:text-lg">
+                    {job.role} | {job.company}, {job.location}
+                  </h3>
+                  <span className="print-muted font-mono text-xs text-[var(--text-muted)]">
+                    {job.period}
+                  </span>
+                </div>
+                <ul className="print-muted mt-2 list-disc space-y-1 pl-5 text-sm text-[var(--text-muted)]">
+                  {job.bullets.map((bullet) => (
+                    <li key={bullet}>{bullet}</li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section className="mt-7">
           <h2 className="font-display text-lg font-bold uppercase tracking-wider text-[var(--teal)]">
             Projects
           </h2>
-          <div className="mt-3 space-y-3">
+          <div className="mt-3 space-y-5">
             {publishedProjects.map((project) => (
-              <div key={project.slug}>
-                <h3 className="font-display text-base font-bold text-[var(--text)]">
-                  {project.title}
-                </h3>
-                <p className="print-muted text-sm text-[var(--text-muted)]">
-                  {project.summary}
+              <div key={project.slug} className="print-avoid-break">
+                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <h3 className="font-display text-base font-bold text-[var(--text)]">
+                    {project.title} – {project.subtitle}
+                    {project.organization === "Excelsior Technologies"
+                      ? ` | ${project.organization}`
+                      : ""}
+                  </h3>
+                  <div className="no-print flex items-center gap-3 text-xs font-medium text-[var(--teal)]">
+                    <Link
+                      href={`/projects/${project.slug}`}
+                      className="hover:underline"
+                    >
+                      Case study
+                    </Link>
+                    {project.links?.github ? (
+                      <a
+                        href={project.links.github}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 hover:underline"
+                      >
+                        <span>GitHub</span>
+                        <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                      </a>
+                    ) : null}
+                  </div>
+                </div>
+                <p className="print-muted mt-0.5 font-mono text-xs italic text-[var(--text-muted)]">
+                  {project.stack.join(", ")}
                 </p>
+                <ul className="print-muted mt-2 list-disc space-y-1 pl-5 text-sm text-[var(--text-muted)]">
+                  {[
+                    ...project.keyFeatures,
+                    ...project.securityAndArchitecture.slice(0, 1),
+                  ].map((bullet) => (
+                    <li key={bullet}>{bullet}</li>
+                  ))}
+                </ul>
               </div>
             ))}
           </div>
@@ -164,7 +196,7 @@ export default function ResumePage() {
                     {edu.institution}
                   </p>
                   <p className="print-muted font-mono text-xs text-[var(--text-muted)]">
-                    {edu.period} · {edu.status}
+                    {edu.period}
                   </p>
                 </li>
               ))}

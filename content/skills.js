@@ -5,12 +5,7 @@ export const stackLayers = [
     name: "Interface",
     tech: "React",
     description:
-      "Accessible, component-driven interfaces built with React.js, Hooks, and responsive semantic HTML.",
-    skills: ["React.js", "JavaScript (ES6+)"],
-    workHighlights: [
-      "Built the GK Quiz React web application and admin management panel at Excelsior Technologies.",
-      "Delivered responsive, component-based UI with React Hooks and REST API integration during internship at TechRover Solutions.",
-    ],
+      "Responsive, component-based interfaces built with React.js (Hooks), Vite, and Tailwind CSS.",
     targetId: "skills-frontend",
   },
   {
@@ -19,17 +14,7 @@ export const stackLayers = [
     name: "API",
     tech: "Node.js, Express",
     description:
-      "Structured REST APIs, JWT device and session authentication, and server-side validation rules.",
-    skills: [
-      "Node.js",
-      "Express.js",
-      "REST API design",
-      "JWT authentication",
-    ],
-    workHighlights: [
-      "Engineered the Node.js & Express backend powering contests with server-side anti-cheat logic and an XP engine (base points, speed, and streak bonuses).",
-      "Implemented JWT authentication with per-device tracking and session management.",
-    ],
+      "Structured REST APIs, real-time messaging, validation, and authentication across client and admin panels.",
     targetId: "skills-backend",
   },
   {
@@ -38,13 +23,8 @@ export const stackLayers = [
     name: "Data",
     tech: "MySQL",
     description:
-      "Normalized schemas, relational queries, and stored procedures tuned for consistent application state.",
-    skills: ["MySQL"],
-    workHighlights: [
-      "Structured the relational MySQL backend supporting text, image, audio, and video questions across quizzes and contests.",
-      "Built the user-side database workflows using MySQL stored procedures for the GymOwl MVP.",
-    ],
-    targetId: "skills-data",
+      "Relational schema design and stored procedures powering consistent application state.",
+    targetId: "skills-database",
   },
   {
     id: "notifications",
@@ -52,22 +32,34 @@ export const stackLayers = [
     name: "Notifications",
     tech: "Firebase",
     description:
-      "Multi-channel Firebase notifications triggered cleanly from server events and user activity.",
-    skills: ["Firebase"],
-    workHighlights: [
-      "Integrated multi-channel Firebase notifications into the GK Quiz platform triggered by backend contest and session events.",
-    ],
-    targetId: "skills-data",
+      "Multi-channel Firebase notifications triggered from backend contest and session activity.",
+    targetId: "skills-tools",
   },
 ];
 
 export const skillGroups = [
   {
+    id: "skills-languages",
+    layerId: "interface",
+    layerLabel: "Core Languages",
+    category: "Languages",
+    items: ["JavaScript (ES6+)", "SQL", "HTML5", "CSS3"],
+  },
+  {
     id: "skills-frontend",
     layerId: "interface",
     layerLabel: "Layer 01 — Interface",
     category: "Frontend",
-    items: ["React.js", "JavaScript (ES6+)"],
+    items: [
+      "React.js (Hooks)",
+      "React Router",
+      "Tailwind CSS",
+      "Vite",
+      "Axios",
+      "Recharts",
+      "Framer Motion",
+      "GSAP",
+    ],
   },
   {
     id: "skills-backend",
@@ -78,21 +70,49 @@ export const skillGroups = [
       "Node.js",
       "Express.js",
       "REST API design",
-      "JWT authentication",
+      "Socket.io",
+      "Zod",
+      "Multer",
+      "Nodemailer",
     ],
   },
   {
-    id: "skills-data",
+    id: "skills-database",
     layerId: "data",
-    layerLabel: "Layers 03 & 04 — Data & Notifications",
-    category: "Data and services",
-    items: ["MySQL", "Firebase"],
+    layerLabel: "Layer 03 — Data",
+    category: "Database",
+    items: ["MySQL (schema design, stored procedures)"],
+  },
+  {
+    id: "skills-security",
+    layerId: "api",
+    layerLabel: "Security & Access",
+    category: "Auth and Security",
+    items: [
+      "JWT",
+      "Firebase Auth",
+      "Google OAuth",
+      "bcrypt",
+      "Helmet",
+      "CORS",
+      "rate limiting",
+    ],
   },
   {
     id: "skills-tools",
-    layerId: null,
-    layerLabel: "Workflow",
-    category: "Tools",
-    items: ["Git", "GitHub"],
+    layerId: "notifications",
+    layerLabel: "Layer 04 — Notifications & Tooling",
+    category: "Testing and Tools",
+    items: [
+      "Jest",
+      "Supertest",
+      "Git",
+      "GitHub",
+      "Docker",
+      "Firebase",
+      "Cloudinary",
+      "Vercel",
+      "Gemini API",
+    ],
   },
 ];

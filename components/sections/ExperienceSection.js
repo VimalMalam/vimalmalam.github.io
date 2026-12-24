@@ -1,50 +1,34 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useEffect, useRef, useState } from "react";
 import { profileContent } from "@/content/profile";
 import { usePreferences } from "@/components/providers/PreferencesProvider";
-import { scheduleIdleSetup } from "@/lib/scheduleScroll";
-
-gsap.registerPlugin(ScrollTrigger);
 
 export function ExperienceSection() {
   const { experience } = profileContent;
   const { reducedMotion } = usePreferences();
   const containerRef = useRef(null);
-  const lineRef = useRef(null);
+  const [visible, setVisible] = useState(false);
 
   useEffect(() => {
-    const container = containerRef.current;
-    const line = lineRef.current;
-    if (!container || !line || reducedMotion) return;
+    const el = containerRef.current;
+    if (!el || reducedMotion || visible) return;
 
-    let ctx = null;
-    const cancelSetup = scheduleIdleSetup(() => {
-      ctx = gsap.context(() => {
-        gsap.fromTo(
-          line,
-          { scaleY: 0 },
-          {
-            scaleY: 1,
-            ease: "none",
-            scrollTrigger: {
-              trigger: container,
-              start: "top 75%",
-              end: "bottom 65%",
-              scrub: 0.4,
-            },
-          }
-        );
-      }, container);
-    }, 130);
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry?.isIntersecting) {
+          setVisible(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.15 }
+    );
+    observer.observe(el);
 
-    return () => {
-      cancelSetup();
-      ctx?.revert();
-    };
-  }, [reducedMotion]);
+    return () => observer.disconnect();
+  }, [reducedMotion, visible]);
+
+  const drawn = reducedMotion || visible;
 
   return (
     <section
@@ -68,12 +52,14 @@ export function ExperienceSection() {
             className="absolute bottom-2 left-3 top-2 w-px bg-[var(--border)] sm:left-4"
           />
 
-          {/* Scroll-drawn progress rail */}
+          {/* Progress rail drawn cleanly with transform scaleY */}
           <div
-            ref={lineRef}
             aria-hidden="true"
-            style={{ transformOrigin: "top center" }}
-            className="absolute bottom-2 left-3 top-2 w-0.5 bg-[var(--teal)] sm:left-4"
+            style={{
+              transformOrigin: "top center",
+              transform: drawn ? "scaleY(1)" : "scaleY(0.15)",
+            }}
+            className="absolute bottom-2 left-3 top-2 w-0.5 bg-[var(--teal)] transition-transform duration-700 ease-out sm:left-4"
           />
 
           <ol className="space-y-8">
@@ -102,12 +88,11 @@ export function ExperienceSection() {
                       <h3 className="mt-1 font-display text-xl font-bold text-[var(--text)] sm:text-2xl">
                         {job.role}
                       </h3>
-                      <p className="mt-1 text-base font-medium text-[var(--teal)]">
-                        {job.company}
-                        {job.location ? ` · ${job.location}` : ""}
+                      <p className="mt-0.5 text-sm font-medium text-[var(--teal)]">
+                        {job.company} · {job.location}
                       </p>
                     </div>
-                    <span className="inline-flex w-fit items-center rounded-full border border-[var(--border)] bg-[var(--bg)] px-3 py-1 font-mono text-xs text-[var(--amber)]">
+                    <span className="shrink-0 self-start rounded-full border border-[var(--border)] bg-[var(--bg)] px-3 py-1 font-mono text-xs text-[var(--amber)]">
                       {job.period}
                     </span>
                   </div>

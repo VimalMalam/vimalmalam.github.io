@@ -1,128 +1,158 @@
 /**
  * Project case studies and publication flags.
- * Only projects with published: true appear on the public site and in /projects/[slug].
+ * Content strictly matches Vimal_Malam_Resume_C5.pdf and user clarifications.
+ * Company projects stay high level: no source code, internal endpoints, DB schema,
+ * or detailed security implementation details.
  */
 export const projects = [
   {
-    slug: "gk-quiz",
+    slug: "resumeup",
     published: true,
-    permissionGranted: false, // PLACEHOLDER: Confirm screenshot permission from Excelsior Technologies
+    permissionGranted: false,
     organization: "Excelsior Technologies",
-    timeline: "Oct 2025 to present",
-    title: "GK Quiz & Contest Platform",
-    subtitle: "Full-stack quiz, contest, XP, and notification platform",
+    badge: null,
+    timeline: "Oct 2025 – Present",
+    title: "ResumeUp",
+    subtitle: "AI Resume Analyzer and Career Prep",
     summary:
-      "A full-stack quiz and contest platform combining a React web application, an admin management panel, a Node.js/Express REST API, a MySQL relational backend, and multi-channel Firebase notifications.",
+      "AI-assisted resume analysis and career preparation platform built at Excelsior Technologies using React 19, Express 5, MySQL, Google Gemini API, Firebase, and Docker.",
+    overview:
+      "ResumeUp helps candidates evaluate and improve resumes against target roles and job descriptions, combining structured parsing, AI-assisted analysis, and career preparation utilities inside role-based dashboards.",
+    role:
+      "Full-Stack Developer at Excelsior Technologies — contributed across the React 19 interface, Express 5 REST APIs, MySQL data model, AI analysis integration, and automated backend testing.",
     stack: [
-      "React.js",
+      "React 19",
+      "Vite",
+      "Tailwind CSS v4",
       "Node.js",
-      "Express.js",
+      "Express 5",
       "MySQL",
-      "JWT Authentication",
+      "Gemini API",
       "Firebase",
+      "Docker",
     ],
     layers: ["interface", "api", "data", "notifications"],
-    problem:
-      "Running timed quizzes and live contests requires strict server-authoritative scoring, consistent media delivery across question formats, and reliable session security across multiple user devices.",
-    role:
-      "Full Stack Developer at Excelsior Technologies — built the React web app and admin panel, designed the Node.js and Express API layer, structured the MySQL data model, and wired multi-channel Firebase notifications.",
-    howItWorks: [
-      "React client and admin panel communicate with an Express REST API protected by JWT authentication with device and session tracking.",
-      "Question engines serve text, image, audio, and video questions consistently across client sessions.",
-      "Contest submissions pass through server-side anti-cheat checks before the XP engine awards base points alongside speed and streak bonuses.",
-      "Firebase delivers multi-channel notifications triggered by backend application events.",
+    keyFeatures: [
+      "Engineered a hybrid ATS scoring engine that parses PDF and DOCX resumes and runs role- and job-description-aware analysis via Gemini, with multi-model fallback.",
+      "Developed cover letter, LinkedIn optimization, and mock interview tools with answer evaluation.",
+      "Delivered share links, PDF export, and role-based dashboards.",
     ],
-    challenges: [
-      "Enforcing contest fairness on the server rather than trusting client-side timers or score calculations.",
-      "Managing active sessions and per-device JWT lifecycle cleanly across logins and revocations.",
-      "Supporting mixed media question formats (text, image, audio, video) within one unified quiz flow.",
+    securityAndArchitecture: [
+      "Protected REST APIs with email OTP verification, Google sign-in, and JWT stored in HTTP-only cookies.",
+      "Applied request validation with Zod, security headers via Helmet, and rate limiting across API traffic.",
+      "Backed core API behavior with 16+ Jest and Supertest backend test suites.",
     ],
-    result:
-      "Delivered an end-to-end quiz and contest platform powering the web app, admin workflows, server-side XP & anti-cheat logic, session management, and notifications.",
-    screenshots: [], // PLACEHOLDER: Add screenshot paths once permissionGranted is true
+    screenshots: [],
     links: {
-      live: null, // PLACEHOLDER: Add live URL if publicly shareable
-      github: null, // PLACEHOLDER: Add repository URL if open-source
+      live: null,
+      github: null,
     },
   },
   {
-    slug: "resumeup",
-    published: false, // PLACEHOLDER: Set published: true after filling stack, features, problem, result, and links
+    slug: "gk-quiz",
+    published: true,
     permissionGranted: false,
-    title: "ResumeUp",
-    subtitle: "AI-assisted resume builder and analyzer powered by the Gemini API",
+    organization: "Excelsior Technologies",
+    badge: null,
+    timeline: "Oct 2025 – Present",
+    title: "GK Quiz",
+    subtitle: "Quiz and Contest Platform",
     summary:
-      "[PLACEHOLDER: Add ResumeUp summary once stack, features, and outcome are provided.]",
-    stack: ["Gemini API"], // PLACEHOLDER: Add full tech stack
-    layers: ["interface", "api"],
-    problem: "[PLACEHOLDER: Describe problem solved by ResumeUp.]",
-    role: "[PLACEHOLDER: Describe your role and core features built.]",
-    howItWorks: [
-      "[PLACEHOLDER: Document ResumeUp architecture and Gemini API analysis flow.]",
+      "Full-stack quiz and contest platform combining a React web app, admin panel, Node.js/Express API, MySQL relational backend, JWT session management, and Firebase notifications.",
+    overview:
+      "GK Quiz runs timed quizzes and live contests across multiple question formats, pairing a player-facing React web application with an admin management panel and a server-authoritative backend.",
+    role:
+      "Full-Stack Developer at Excelsior Technologies — built the React web app and admin panel, the Express API layer, the MySQL data model, and multi-channel Firebase notification integration.",
+    stack: ["React.js", "Node.js", "Express.js", "MySQL", "JWT", "Firebase"],
+    layers: ["interface", "api", "data", "notifications"],
+    keyFeatures: [
+      "Built the React web app and admin panel on top of a unified Express API layer and MySQL data model.",
+      "Designed an XP engine calculating rewards from base points, speed, and streak bonuses.",
+      "Supported text, image, audio, and video question formats inside the quiz flow.",
     ],
-    challenges: ["[PLACEHOLDER: Add key technical challenges.]"],
-    result: "[PLACEHOLDER: Add verified result once confirmed.]",
+    securityAndArchitecture: [
+      "Enforced server-side anti-cheat checks so scoring and contest outcomes remain controlled by the backend.",
+      "Implemented JWT device and session management across client logins and admin workflows.",
+      "Wired multi-channel Firebase notifications triggered by backend application events.",
+    ],
     screenshots: [],
     links: {
-      live: null, // PLACEHOLDER: Add live URL
-      github: null, // PLACEHOLDER: Add GitHub URL
+      live: null,
+      github: null,
     },
   },
   {
     slug: "gymowl",
-    published: false, // Hidden by default until user approves publication
+    published: true,
     permissionGranted: false,
+    organization: "Excelsior Technologies",
+    badge: "MVP",
+    timeline: "Excelsior Technologies",
     title: "GymOwl",
-    subtitle: "Gym management MVP built by a team of three",
+    subtitle: "Gym Management Platform (MVP)",
     summary:
-      "Gym management MVP built in a three-person team, where I developed the user-side backend using Express.js and MySQL stored procedures.",
-    stack: ["Node.js", "Express.js", "MySQL", "Stored Procedures"],
-    layers: ["api", "data"],
-    problem:
-      "Managing gym member workflows reliably in an MVP required clean separation between client-facing API routes and consistent relational database operations.",
+      "Gym management MVP at Excelsior Technologies where I built the user-side backend in Node.js, Express.js, and MySQL stored procedures for the member Flutter app.",
+    overview:
+      "GymOwl is a gym management MVP built collaboratively across web/admin, Flutter mobile, and backend contributors. My scope was strictly the user-side backend serving the member Flutter app — not the Flutter UI or the admin side.",
     role:
-      "Backend Developer (team of 3) — built the user-side backend with Express.js and MySQL stored procedures.",
-    howItWorks: [
-      "User-side Express REST endpoints validate incoming requests and delegate transactional data work to MySQL stored procedures.",
+      "User-Side Backend Developer at Excelsior Technologies (not the Flutter app or admin side) — developed the user-side backend for the member Flutter app, coordinating with web/admin and Flutter developers.",
+    stack: ["Node.js", "Express.js", "MySQL (stored procedures)"],
+    layers: ["api", "data"],
+    keyFeatures: [
+      "Developed the user-side backend supporting the member Flutter app.",
+      "Built the authentication module covering login, token refresh, logout, and current-user flows.",
+      "Implemented MySQL stored procedures powering consistent user-side database operations.",
     ],
-    challenges: [
-      "Coordinating API contracts cleanly across a three-developer MVP while keeping stored procedure inputs and outputs predictable.",
+    securityAndArchitecture: [
+      "Followed a modular backend structure separating admin and user routes, controllers, models, and services.",
+      "Kept user-side database interactions routed through MySQL stored procedures for predictable coordination across the team.",
     ],
-    result:
-      "Completed the user-side backend layer for the GymOwl MVP using Express and MySQL stored procedures.",
     screenshots: [],
     links: {
-      live: null, // PLACEHOLDER: Add live URL if approved
-      github: null, // PLACEHOLDER: Add GitHub URL if approved
+      live: null,
+      github: null,
     },
   },
   {
     slug: "social-hub",
-    published: false, // Kept in /content per instructions; hidden until opted in
-    permissionGranted: true,
+    published: true,
+    permissionGranted: false,
+    organization: "Personal Project",
+    badge: null,
+    timeline: "GitHub",
     title: "Social Hub",
-    subtitle: "Full-stack social platform with real-time messaging",
+    subtitle: "Social Media Web Application",
     summary:
-      "Full-stack social media web application with JWT authentication, post sharing, likes, comments, saved posts, profile management, and real-time direct messaging.",
-    stack: ["React.js", "Node.js", "Express.js", "MySQL", "JWT", "REST APIs"],
-    layers: ["interface", "api", "data"],
-    problem:
-      "Connecting social feed interactions, saved content, user profiles, and direct messaging around a structured relational backend.",
+      "Full-stack social media web application featuring media posts, social interactions, real-time chat with typing indicators and read receipts, live notifications, and a role-protected admin panel.",
+    overview:
+      "Social Hub is a full-stack social web application combining social feeds, media uploads via Cloudinary, real-time messaging via Socket.io, email OTP verification via Nodemailer, and role-based moderation tools.",
     role:
-      "Full Stack Developer — built the React interface, Express REST endpoints, JWT authentication, and MySQL database schema.",
-    howItWorks: [
-      "Protected React routes authenticate against Express JWT endpoints.",
-      "MySQL stores users, posts, likes, comments, saved items, and messaging state.",
+      "Full-Stack Developer — designed and built the React 19 + Vite frontend, Express 5 REST APIs, real-time Socket.io features, authentication, and MySQL data layer.",
+    stack: [
+      "React 19",
+      "Vite",
+      "Tailwind CSS",
+      "Node.js",
+      "Express 5",
+      "MySQL",
+      "Socket.io",
+      "Cloudinary",
+      "Nodemailer",
     ],
-    challenges: [
-      "Coordinating feed updates, profile edits, saved posts, and chat views cleanly across authenticated sessions.",
+    layers: ["interface", "api", "data"],
+    keyFeatures: [
+      "Built posts with image uploads (Cloudinary), likes, comments, follows, saved posts, user search, and post reporting.",
+      "Added real-time chat with online status, typing indicators, and read receipts, plus live notifications using Socket.io.",
+      "Built a role-protected admin panel for managing platform activity.",
     ],
-    result:
-      "Built a complete full-stack social web application published on GitHub.",
-    screenshots: [], // Stored outside public/ (assets-unpublished/social-hub-home.png) until published: true
+    securityAndArchitecture: [
+      "Implemented email OTP verification (Nodemailer), bcrypt password hashing, and JWT authentication.",
+      "Enforced role-based access control separating standard users from the admin panel.",
+    ],
+    screenshots: [],
     links: {
       live: null,
-      github: "https://github.com/VimalMalam/social-hub",
+      github: "https://github.com/VimalMalam/Social-Hub",
     },
   },
 ];
