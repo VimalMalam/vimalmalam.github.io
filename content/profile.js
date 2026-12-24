@@ -42,7 +42,7 @@ export const profileContent = {
       bullets: [
         "Develop full-stack web applications and admin panels with React.js, Node.js, Express.js and MySQL.",
         "Design REST APIs and MySQL data models for authentication, session management and notifications.",
-        "Contribute to ResumeUp, GK Quiz, and GymOwl (user-side backend MVP), described under Projects.",
+        "Contribute to ResumeUp, GK Quiz, and GymOwl, described under Projects.",
       ],
       stack: [
         "React.js",
@@ -93,9 +93,34 @@ export const profileContent = {
   ],
   certifications: [
     {
+      id: "claude-code-in-action",
+      title: "Claude Code in Action",
+      issuer: "Anthropic",
+      issued: "Jun 2026",
+      credentialId: "qddhteqmajej",
+      issuerMark: "anthropic",
+      skills: [],
+      credentialUrl: null,
+    },
+    {
       id: "claude-101",
       title: "Claude 101",
       issuer: "Anthropic",
+      issued: "Jun 2026",
+      credentialId: "ddr9zvdqe4zw",
+      issuerMark: "anthropic",
+      skills: [],
+      credentialUrl: null,
+    },
+    {
+      id: "responsive-web-design",
+      title: "Responsive Web Design",
+      issuer: "freeCodeCamp",
+      issued: "Jun 2024",
+      credentialId: "vimal_malam-rwd",
+      issuerMark: "freecodecamp",
+      skills: ["HTML", "CSS"],
+      credentialUrl: null,
     },
   ],
   howIWork: [

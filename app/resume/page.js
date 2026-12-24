@@ -207,7 +207,7 @@ export default function ResumePage() {
             <h2 className="font-display text-lg font-bold uppercase tracking-wider text-[var(--teal)]">
               Certifications
             </h2>
-            <ul className="mt-3 space-y-2 text-sm">
+            <ul className="mt-3 space-y-3 text-sm">
               {profileContent.certifications.map((cert) => (
                 <li key={cert.id}>
                   <p className="font-semibold text-[var(--text)]">
@@ -215,7 +215,13 @@ export default function ResumePage() {
                   </p>
                   <p className="print-muted text-[var(--text-muted)]">
                     {cert.issuer}
+                    {cert.issued ? ` · ${cert.issued}` : ""}
                   </p>
+                  {cert.credentialId ? (
+                    <p className="print-muted font-mono text-xs text-[var(--text-muted)]">
+                      Credential ID: {cert.credentialId}
+                    </p>
+                  ) : null}
                 </li>
               ))}
             </ul>
